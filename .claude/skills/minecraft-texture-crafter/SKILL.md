@@ -1,15 +1,17 @@
 ---
 name: minecraft-texture-crafter
-description: "Minecraft 原版風格（Vanilla-style / Jappa style）材質繪製與色彩學實戰 Skill。當需要為 Minecraft 模組（特別是 The Sift / pysift）繪製、重塑、調整或審查任何物品（Items）、武器工具（如參考原版重錘 mace.png 繪製 sculk_hammer.png）、方塊（Blocks）、礦石、木頭或實體貼圖時必須啟用。整合了：(0) 繪製前材質本質定義與現實／原版雙重參考表（Step 0 Material Brief）、(1) 原版壓縮檔（Loom cache Minecraft 26.3 Client JAR）提取與結構重塑法、(2) Watt 像素色彩學與色相偏移（Hue Shifting）公式、(3) Plantkillable 物品剪影／選擇性外框（Sel-Out）與方塊像素簇（Pixel Clustering）降噪法則、(4) ArtsByKev / MoreByKev 3x3 無縫拼接工作流、(5) Cotufa + Jappa 數值化色盤與原版幾何／拓撲規則（物品高對比色階 vs. 方塊「結構主色＋微紋理副色」雙層色階、反 AI 平塗塑膠感與逐階緩衝橋接、45° 對角主軸、12~14 px 置中留白、木板／磚／雕紋／砂岩／礦石拓撲、環面無縫），以及 18 項自動檢核（--kind 依材質類型）。"
+description: "Minecraft 原版風格（Vanilla-style / Jappa style）材質繪製與色彩學實戰 Skill。當需要為 Minecraft 模組（特別是 The Sift / pysift）繪製、重塑、調整或審查任何物品（Items）、武器工具（如參考原版重錘 mace.png 繪製 sculk_hammer.png）、方塊（Blocks）、礦石、木頭或生物（實體）貼圖時必須啟用。整合了：(0) 繪製前材質本質定義與現實／原版雙重參考表（Step 0 Material Brief）、(1) 原版壓縮檔（Loom cache Minecraft 26.3 Client JAR）提取與結構重塑法、(2) Watt 像素色彩學與色相偏移（Hue Shifting）公式、(3) Plantkillable 物品剪影／選擇性外框（Sel-Out）與方塊像素簇（Pixel Clustering）降噪法則、(4) ArtsByKev / MoreByKev 3x3 無縫拼接工作流、(5) Cotufa + Jappa 數值化色盤與原版幾何／拓撲規則（物品高對比色階 vs. 方塊「結構主色＋微紋理副色」雙層色階、反 AI 平塗塑膠感與逐階緩衝橋接、45° 對角主軸、12~14 px 置中留白、木板／磚／雕紋／砂岩／礦石拓撲、環面無縫），18 項自動檢核（--kind 依材質類型），以及 (6) 生物貼圖專欄：用原版 26.3 生物量測校準的畫法（box UV 展開、遊戲自動打光不畫左上光源、每材質 3~5 色、毛皮／甲殼／皮膚筆法、眼睛、發光層、熱帶／寒帶氣候變體、升級舊貼圖流程）與 inspect_mob_texture.py 檢核。"
 ---
 
 # 🎨 Minecraft 材質繪製與原版參考實戰 Skill (`minecraft-texture-crafter`)
 
-本 Skill 是製作 **Minecraft 原版風格（1.14+ Jappa Style）** 物品與方塊材質的最高準則。所有材質創作都必須同時兼顧 **「現實物理特性（Real-World Material Logic）」**、**「原版基準骨架（Vanilla Archive Reference）」** 與 **「像素色彩學（Hue Shifting & Value Contrast）」**。
+本 Skill 是製作 **Minecraft 原版風格（1.14+ Jappa Style）** 物品、方塊與生物材質的最高準則。所有材質創作都必須同時兼顧 **「現實物理特性（Real-World Material Logic）」**、**「原版基準骨架（Vanilla Archive Reference）」** 與 **「像素色彩學（Hue Shifting & Value Contrast）」**。
 
 > [!IMPORTANT]
 > 完整理論與 Blockbench 無縫技巧請隨時參閱同目錄下的參考手冊：
 > [`references/texture_art_handbook.md`](references/texture_art_handbook.md)
+>
+> **畫生物（`textures/entity/`）時改看生物專欄**：[`references/mob_texture_guide.md`](references/mob_texture_guide.md)（工法 F）。生物貼圖的光源、外框、單點像素與色數規則和方塊、物品**不同**，第二～四步的方塊物品門檻不要直接套用。
 
 ---
 
@@ -211,6 +213,17 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
 6. **物品圖示可以是 32×32**（立體植物的圖示由 `tools/worldgen/veg_models.py icon` 算繪）：32×32 時所有像素尺寸規則（留白、外框、像素簇）都乘 2。
 7. **腳本產生的貼圖寫入時一律經過 `tools/art_guard.py`**，使用者用同檔名覆蓋後不會被蓋回去；臨時圖、AI 產生的圖要列進 `art_requests/`（`tools/build_art_requests.py`）。
 
+### 工法 F：生物（實體）貼圖 ——「原版生物量測校準法」
+適用於：生物、Boss、生物變體（熱帶／寒帶、幼體）、外層覆蓋與發光層。**完整內容在 [`references/mob_texture_guide.md`](references/mob_texture_guide.md)，動筆前必讀。** 重點：
+1. **先看懂 box UV**：一個 `w×h×d` 的盒子從 `(u,v)` 展開成「上／下」一列、「右／正／左／背」一列；1 px = 1/16 格，全身同一密度。臉畫在頭部正面。
+2. **遊戲會替每一面打光**：不要畫物品式的左上光源與深色外框；每面只畫很淡的上亮下暗（≤ 0.10），腳底與接縫加 1~2 px 暗帶。
+3. **每種材質 3~5 色、整張 10~40 色**（原版中位數約 17）：升級靠筆觸、斑紋、毛流與接縫陰影，**不是靠平滑漸層**（> 48 色就是 AI 噴槍感）。
+4. **允許單點亮斑與大面積同色**：原版孤兒像素中位數約 15%、同色相鄰 27~72%；但最大單色 ≤ 35%。
+5. **暗部比亮部飽和、色相偏移 10~20°**：棕毛暗部往紅棕；不死、昆蟲、機械生物例外。
+6. **斑紋與毛流跨面要接上**；眼睛、嘴、發光層底下的像素與透明輪廓在升級時不動。
+7. **氣候變體**照原版豬牛雞：寒帶靠加毛的模型部件（不透明像素多 30~50%），熱帶靠飽和度；寒帶不必整張推藍。
+8. 檢核：`python -I scripts/inspect_mob_texture.py <貼圖> --ref <原版生物>`，升級舊圖加 `--compare <原檔>`（輪廓不變、每材質平均色偏 ≤ 10%）。
+
 ---
 
 ## 第四步（Step 4）：檔案防護與 18 項檢核（Mandatory Verification）
@@ -228,6 +241,12 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
 python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_texture.py <礦石>.png --kind ore --base block/stone.png
 ```
 `--kind` 可用：`auto`（預設：滿版 = block、透空 = item）、`item`、`handheld`、`block`、`planks`、`bricks`、`chiseled`、`ore`。
+**生物貼圖不要用上面的 `--kind`**，改用生物檢核（門檻用原版 32 張生物校準，規則見 `references/mob_texture_guide.md` 第 2、12 節）：
+```powershell
+python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_mob_texture.py <生物>.png --ref cow/cow_temperate
+python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_mob_texture.py <新>.png --compare <原檔>.png --ref wolf/wolf
+```
+找不到原版 JAR 時，把環境變數 `MC_CLIENT_JAR` 設成 Minecraft 26.3 client jar 的路徑（兩支腳本都會先看它）。
 腳本會自動輸出 `build/previews/texture_audit_<name>.png`，你必須用 `read_file` 檢視該圖片，並逐一確認通過以下檢核。
 
 **《繪師隨身 8 點檢核表》**（基本項目）：
