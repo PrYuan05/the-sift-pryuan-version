@@ -230,11 +230,9 @@ public final class SiftCreativeTabs {
         private static final Map<String, List<String>> EXACT = Map.ofEntries(
                 // natural ground and sand live in the natural tab
                 Map.entry("amber_sand", List.of("red_sand")), Map.entry("pale_sand", List.of("red_sand")),
-                Map.entry("cobbled_dirt", List.of("rooted_dirt")), Map.entry("rich_dirt", List.of("rooted_dirt")),
-                Map.entry("meadow_grass_block", List.of("rooted_dirt")), Map.entry("forest_floor", List.of("rooted_dirt")),
-                Map.entry("wilting_foliage", List.of("pale_hanging_moss")), Map.entry("dense_foliage_block", List.of("pale_hanging_moss")),
                 // metal and raw metal blocks
                 Map.entry("siftite_block", List.of("netherite_block")), Map.entry("patina_block", List.of("netherite_block")),
+                Map.entry("soulite_block", List.of("netherite_block")),
                 Map.entry("raw_siftite_block", List.of("raw_gold_block")), Map.entry("raw_patina_block", List.of("raw_gold_block")),
                 Map.entry("red_sculk", List.of("sculk_sensor")), Map.entry("red_sculk_vein", List.of("sculk_sensor")),
                 Map.entry("soul_berries", List.of("sweet_berries")),
@@ -281,7 +279,7 @@ public final class SiftCreativeTabs {
         private static final List<String> SEQUENCE = List.of("raw_siftite", "raw_patina", "raw_aurum",
                 "siftite_ingot", "patina_ingot", "aurum_ingot", "soulite_ingot",
                 "harmonizer_core", "resonant_crystal", "monarch_crown", "monarch_feather", "sculk_monstrosity_heart", "sculk_scale", "sift_heart",
-                "sift_beacon_gem", "siftite_block", "patina_block", "raw_siftite_block", "raw_patina_block",
+                "sift_beacon_gem", "siftite_block", "patina_block", "soulite_block", "raw_siftite_block", "raw_patina_block",
                 "soul_compass", "homeward_stone", "summoning_sigil", "soul_willow_boat", "soul_willow_chest_boat",
                 "soul_willow_log", "soul_willow_wood", "stripped_soul_willow_log", "stripped_soul_willow_wood", "soul_willow_planks",
                 "soul_willow_stairs", "soul_willow_slab", "soul_willow_fence", "soul_willow_fence_gate", "soul_willow_door",

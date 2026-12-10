@@ -1,0 +1,23 @@
+{
+  "parent": "pysift:progression/eight_songs",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "pysift:soul_wind_chime"
+    },
+    "title": {
+      "translate": "advancements.pysift.story.mini_choir.title"
+    },
+    "description": {
+      "translate": "advancements.pysift.story.mini_choir.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

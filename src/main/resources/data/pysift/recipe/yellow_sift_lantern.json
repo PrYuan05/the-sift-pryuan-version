@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "sift_lantern",
+  "pattern": [
+    " P ",
+    "PTP",
+    " D "
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "T": "minecraft:torch",
+    "D": "minecraft:yellow_dye"
+  },
+  "result": {
+    "id": "pysift:yellow_sift_lantern",
+    "count": 1
+  }
+}

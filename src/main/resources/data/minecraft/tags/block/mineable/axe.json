@@ -1,13 +1,6 @@
 {
   "replace": false,
   "values": [
-    "pysift:amber_log",
-    "pysift:cinnabar_planks",
-    "pysift:honey_planks",
-    "pysift:peeling_log",
-    "pysift:rosewood_planks",
-    "pysift:umber_log",
-    "pysift:walnut_planks",
     "pysift:soul_willow_log",
     "pysift:resonant_jukebox"
   ]

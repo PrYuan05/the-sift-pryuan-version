@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "pysift:block/violet_marble/violet_marble_b",
-    "top": "pysift:block/violet_marble/violet_marble_b",
-    "side": "pysift:block/violet_marble/violet_marble_b"
-  }
-}

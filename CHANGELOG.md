@@ -1,5 +1,51 @@
 # Changelog
 
+## v0.3.0
+
+### New: baby mobs and breeding
+Five friendly mobs have their own baby models and can be bred:
+- **Nuzzle**: Soul Berries. Babies inherit their parents' fur colour (all 25) and climate (temperate, tropical, cold).
+- **Slabber**: Block of Soul Crystal.
+- **Echo Golem**: Block of Soul Crystal. Babies follow adults and grow faster when fed.
+- **Lootkin**: Gold Ingot, Amethyst Shard or Siftite Ingot. A Lootkin does not flee from a player holding one.
+- **Blub**: Soul Berries, in all five Blub variants.
+
+Babies have their own habits: a baby Nuzzle's nuzzle gives a short Regeneration, a baby Slabber sniffs out Soul Berries,
+a baby Lootkin trades shiny things for small gifts.
+
+### New: Blub towers
+- Wild Blubs can spawn stacked four high (35% of groups). Only the top Blub hops off; free Blubs hop onto stacks shorter
+  than four.
+- Stacked Blubs answer a Goat Horn or a Tuning Fork with a wave from the bottom up.
+
+### New: Prism Badlands
+- A banded biome of flat-topped mesas in six Sift terracotta colours, bleached sandstone shelves, pale sand basins and
+  spirit ponds.
+- New block: **Teal-Capped Bleached Sandstone**.
+- Three small structures across the Sift: **Blub Hot Spring**, **Singer Pavilion** and **Lootkin Burrow**.
+
+### New blocks
+- **Block of Soulite** (9 Soulite Ingots).
+- **Soul Wind Chime** (sways in the wind and when clicked), **Echo Brazier**, **Blub Jelly Lamp**.
+- **Sift Paper Lanterns** in 25 colours (16 vanilla + 9 Sift), standing or hanging.
+- **Varied Dark Slate**: polished, smooth and cracked bricks, each with slab, stairs and wall.
+- **Void Obsidian**: tiles, cracked bricks and tiles, polished, smooth and pillar, with slabs, stairs and walls.
+
+### Changed
+- Beacons: Blocks of Siftite, Patina, Soulite and Soul Crystal work as beacon bases; Siftite, Patina, Soulite and
+  Aurum Ingots and Charoite can pay for beacon powers.
+- Six new advancements: Tower of Blubs!, Fluffy Warmth, Sift Rainbow Ranch, Pocket Choir, Sift Nursery, Springs, Chimes & Burrows.
+- New textures for the chiseled blocks' top faces, Void Obsidian and smooth Void Stone.
+- **Removed 215 unused legacy blocks** (17 unused building sets and single blocks that never generated) with their
+  recipes and textures. If an old world contains any of them, they disappear when the world is loaded.
+
+### Fixed
+- Stacked Blubs no longer float above each other.
+- The mini Echo Golem the Singer carries during the portal ritual uses the baby model.
+- Creative tabs keep their colour order; metal blocks moved out of the Unused Blocks tab.
+- Paper lantern flicker, wind chime swing direction, mixed colours in Prism Badlands mesa bands.
+- Structure, loot table and advancement files updated to the Minecraft 26.3 formats.
+
 ## v0.2.1
 
 ### Fixed: food saturation
@@ -613,6 +659,47 @@ soul machines.
 ### Changes
 - Creative tabs are grouped and sorted (block families together, blocks that generate in the world first).
 - Monarch model lowered so it no longer floats above the ground.
+
+## v0.3.0（繁體中文）
+
+### 新增：幼體與繁殖
+五種友善生物有自己的幼體模型，可以繁殖：
+- **蹭蹭怪**：餵靈莓。幼體會遺傳父母的毛色（25 色）與氣候外觀（溫帶、熱帶、寒帶）。
+- **泥板獸**：餵靈魂晶塊。
+- **迴音傀儡**：餵靈魂晶塊。幼體會跟著成體，餵食能長得更快。
+- **掠奪精**：餵金錠、紫水晶碎片或隙浮金錠。玩家拿著這些東西時，掠奪精不會逃跑。
+- **布魯布**：餵靈莓，五種變體都有幼體。
+
+幼體有自己的小習慣：蹭蹭怪幼體蹭你時給短暫的回復效果，泥板獸幼體會嗅出靈莓，掠奪精幼體會拿閃亮的東西換小禮物。
+
+### 新增：布魯布疊疊樂
+- 野生布魯布有 35% 的群體會疊成四層。只有最上面那隻會跳下來，地上的布魯布會跳上不滿四層的塔。
+- 疊起來的布魯布聽到山羊角或調音叉，會由下往上依序彈跳。
+
+### 新增：彩層惡地
+- 六種隙浮色陶土堆成的平頂台地、漂白砂岩層、淺沙盆地與靈液池。
+- 新方塊：**青覆漂白砂岩**。
+- 三座散布在隙浮各地的小型結構：**布魯布溫泉**、**歌者涼亭**、**掠奪精地洞**。
+
+### 新方塊
+- **靈髓塊**（9 個靈髓錠）。
+- **靈魂風鈴**（會隨風擺動，點了也會晃）、**迴音火盆**、**布魯布果凍燈**。
+- **隙浮紙燈籠**，25 色（原版 16 色＋隙浮 9 色），可以立著或吊著。
+- **雜色深色板岩**：磨製、平滑與裂紋磚，各有半磚、階梯、牆。
+- **虛空黑曜石**：磚瓦、裂紋磚與裂紋磚瓦、磨製、平滑與柱，附半磚、階梯、牆。
+
+### 修改
+- 烽火台：隙浮金塊、銅綠塊、靈髓塊、靈魂晶塊可以當底座；隙浮金錠、銅綠錠、靈髓錠、金岩錠與紫龍晶可以啟動能力。
+- 六個新進度：疊高高！、毛茸茸的暖意、隙浮彩虹牧場、小小合唱團、全員寶寶圖鑑、靈魂溫泉巡禮。
+- 重畫雕紋方塊的頂面、虛空黑曜石與平滑虛黑岩的貼圖。
+- **移除 215 個沒用到的舊方塊**（17 組沒用到的建材組，以及從不生成的單獨方塊）和它們的配方與貼圖。舊世界裡如果放過這些方塊，載入後會消失。
+
+### 修正
+- 疊起來的布魯布不再懸空。
+- 開門儀式時歌者抱著的小迴音傀儡改用幼體模型。
+- 創造模式分頁維持顏色順序；金屬塊移出「未使用方塊」分頁。
+- 紙燈籠閃爍、風鈴擺動方向、彩層惡地台地混色。
+- 結構、戰利品表與進度檔案更新為 Minecraft 26.3 格式。
 
 ## v0.2.1（繁體中文）
 

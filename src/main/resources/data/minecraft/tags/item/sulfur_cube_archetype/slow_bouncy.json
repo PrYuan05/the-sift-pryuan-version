@@ -15,6 +15,15 @@
     "pysift:polished_void_stone",
     "pysift:smooth_void_stone",
     "pysift:smooth_ash_marble",
-    "pysift:smooth_gray_strata"
+    "pysift:smooth_gray_strata",
+    "pysift:cracked_varied_dark_slate_bricks",
+    "pysift:polished_varied_dark_slate",
+    "pysift:smooth_varied_dark_slate",
+    "pysift:cracked_void_obsidian_bricks",
+    "pysift:cracked_void_obsidian_tiles",
+    "pysift:void_obsidian_tiles",
+    "pysift:polished_void_obsidian",
+    "pysift:smooth_void_obsidian",
+    "pysift:void_obsidian_pillar"
   ]
 }

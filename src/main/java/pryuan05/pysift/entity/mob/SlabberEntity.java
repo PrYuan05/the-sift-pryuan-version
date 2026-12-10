@@ -136,7 +136,18 @@ public class SlabberEntity extends Animal implements GeoEntity {
 
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        return ModEntities.SLABBER.create(level, EntitySpawnReason.BREEDING);
+        SlabberEntity baby = ModEntities.SLABBER.create(level, EntitySpawnReason.BREEDING);
+        if (baby != null) {
+            AgeableMob chosen = this.random.nextBoolean() ? this : partner;
+            int c = pryuan05.pysift.entity.ClimateVariant.of(chosen);
+            if (c == pryuan05.pysift.entity.ClimateVariant.TROPICAL) {
+                baby.addTag("climate_tropical");
+            } else if (c == pryuan05.pysift.entity.ClimateVariant.COLD) {
+                baby.addTag("climate_cold");
+            }
+            pryuan05.pysift.progression.StoryTriggers.nearbyBabyBred(level, this.position(), "slabber");
+        }
+        return baby;
     }
 
     // ---------------------------------------------------------------- flowers on the back
@@ -218,14 +229,33 @@ public class SlabberEntity extends Animal implements GeoEntity {
         return super.mobInteract(player, hand);   // 繁殖（靈魂晶塊）；不能擠奶
     }
 
+    private int babyDigCooldown = 200;
+
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         if (!getFlower().isEmpty() && getGrowth() < MAX_GROWTH && ++growTimer >= GROW_TICKS) {
             setFlower(getFlower(), getGrowth() + 1);
         }
-        // 閒置時有機率低頭聞嗅地面花草或靈魂土壤
-        if (this.random.nextInt(250) == 0 && this.getDeltaMovement().horizontalDistanceSqr() < 1.0e-4) {
+        if (babyDigCooldown > 0) {
+            babyDigCooldown--;
+        }
+        // 小泥板獸閒晃時會低頭嗅土，偶爾像小嗅探獸一樣挖出一顆靈莓或小花種子！
+        if (this.isBaby() && babyDigCooldown <= 0 && this.onGround()
+                && this.getDeltaMovement().horizontalDistanceSqr() < 1.0e-4 && this.random.nextInt(180) == 0) {
+            babyDigCooldown = 1200 + this.random.nextInt(800);
+            this.triggerAnim("skill", "sniff");
+            this.playSound(SoundEvents.SNIFFER_SNIFFING, 0.7f, 1.45f);
+            BlockState below = level.getBlockState(this.blockPosition().below());
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, below),
+                    this.getX(), this.getY() + 0.1, this.getZ(), 10, 0.25, 0.1, 0.25, 0.08);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 0.4, this.getZ(), 4, 0.25, 0.15, 0.25, 0.0);
+            ItemStack find = this.random.nextFloat() < 0.75f
+                    ? new ItemStack(pryuan05.pysift.progression.SiftFarming.SOUL_BERRIES)
+                    : new ItemStack(Items.TORCHFLOWER_SEEDS);
+            this.spawnAtLocation(level, find, 0.35f);
+        } else if (!this.isBaby() && this.random.nextInt(250) == 0 && this.getDeltaMovement().horizontalDistanceSqr() < 1.0e-4) {
+            // 成年閒置時有機率低頭聞嗅地面花草或靈魂土壤
             this.triggerAnim("skill", "sniff");
         }
     }

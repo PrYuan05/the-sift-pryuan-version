@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "ICI",
+    " A "
+  ],
+  "key": {
+    "S": "pysift:siftite_ingot",
+    "I": "minecraft:iron_nugget",
+    "C": "pysift:soul_crystal_block",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "pysift:soul_wind_chime",
+    "count": 1
+  }
+}

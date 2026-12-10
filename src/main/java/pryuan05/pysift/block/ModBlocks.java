@@ -131,93 +131,42 @@ public class ModBlocks {
             block("aurum_ore", Mat.STONE).intProp("richness", 0, 4),
             block("patina_ore", Mat.STONE).intProp("oxidation", 0, 1),
             block("crimson_vein_stone", Mat.STONE).intProp("crimson_spread", 0, 4),
-            block("amber_vein_stone", Mat.STONE).intProp("amber_spread", 0, 3),
             block("ember_stone", Mat.STONE).intProp("heat", 0, 4),
             block("abyssal_strata", Mat.STONE).intProp("depth", 0, 3),
             block("silted_strata", Mat.STONE).intProp("silt", 0, 2),
-            block("lichen_stone", Mat.DEEPSLATE).intProp("lichen", 0, 4),
             block("bleached_sandstone", Mat.STONE).intProp("bleach", 0, 4),
             block("banded_mudstone", Mat.STONE).intProp("banding", 0, 3),
             block("cracked_sandstone", Mat.SAND).intProp("crack", 0, 3),
-            block("bleached_clay", Mat.STONE).intProp("bleach", 0, 2),
             block("ash_marble", Mat.STONE).intProp("veining", 0, 3),
-            block("emerald_ore", Mat.STONE).intProp("density", 0, 1).enumProp("host", SiftStateProperties.Host.class),
             block("glyph_block", Mat.STONE).intProp("corruption", 0, 3),
-            block("sky_block", Mat.STONE).intProp("cloud", 0, 2),
-            block("wilting_foliage", Mat.GRAVEL).intProp("wither", 0, 3),
-            block("teal_deep_block", Mat.STONE).intProp("depth", 0, 2),
             block("rusted_dark_cobble", Mat.STONE).intProp("rust", 0, 3),
             block("magma_vein_slate", Mat.STONE).intProp("vein", 0, 3).glow(7, 2),   // vein 2：發光的岩漿裂隙、vein 3：完全被岩漿侵入
-            block("frost_veined_stone", Mat.STONE).enumProp("tint", SiftStateProperties.Tint.class).intProp("veins", 0, 2), // TODO: verify — 未繪製的 4 種 tint/veins 組合暫借 tint=none,veins=0 的模型
-            block("cobbled_dirt", Mat.GRAVEL).intProp("stone", 0, 5),
-            block("mossy_cobblestone", Mat.STONE).intProp("moss", 0, 2),
-            block("mossy_carved_bricks", Mat.STONE).intProp("moss", 0, 1),
-            block("mossy_smooth_stone", Mat.STONE).intProp("moss", 0, 1),
-            block("mossy_olive_earth", Mat.STONE).intProp("moss", 0, 3),
-            block("forest_floor", Mat.GRAVEL).intProp("moss", 0, 3),
-            block("meadow_grass_block", Mat.GRASS).intProp("grass_cover", 0, 3), // TODO: verify texture pairing — grass_cover=1、2 的側面為推測配對
 
             // ===== 原木與柱狀 =====
-            pillar("amber_log", Mat.WOOD),
-            pillar("umber_log", Mat.WOOD),
-            pillar("peeling_log", Mat.WOOD).intProp("peel", 0, 2), // TODO: verify texture pairing — 三階共用的頂面為推測配對
-            pillar("grooved_stone_pillar", Mat.STONE),
 
             // ===== 覆蓋石（由 layered_strata 拆分，cube_bottom_top） =====
-            block("mottled_amber_capped_stone", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("pale_amber_capped_stone", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("olive_amber_capped_stone", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("ash_capped_crimson", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("plain_ash_capped_dark_slate", Mat.DEEPSLATE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("speckled_ash_capped_dark_slate", Mat.DEEPSLATE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("ash_capped_violet", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
             block("crimson_capped_void_stone", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("dark_slate_capped_ash", Mat.DEEPSLATE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("dark_slate_capped_rose", Mat.DEEPSLATE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("rose_capped_dark_slate", Mat.DEEPSLATE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("rose_capped_stone", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("mossy_stone_capped_amber", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("umber_stone_capped_amber", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("pale_stone_capped_amber", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("stone_capped_rose", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
-            block("stone_capped_violet", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
             block("capped_crimson_vein_stone", Mat.STONE), // TODO: verify texture pairing — 頂面與底面為色彩最近鄰推測
 
             // ===== 帶狀貼圖抽出的複合面方塊（facing 六向可旋轉；柱狀為 axis） =====
-            facing("teal_capped_abyssal_strata", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 abyssal_strata_depth0_b）
-            facing("crimson_capped_crimson_strata", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 crimson_strata_b）
             facing("grove_capped_crimson_strata", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 crimson_strata_c）
             // 由 teal_capped_crimson_strata（teal）、rose_capped_crimson_strata_2（rose）、rose_capped_crimson_strata（mottled）
             // 與 teal_capped_dark_slate（deep_teal，紅色岩石改成同一個珊瑚紅色盤）合併
             facing("capped_crimson_strata", Mat.STONE).tones("teal", "rose", "mottled", "deep_teal"),
-            facing("violet_capped_crimson_strata", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 crimson_strata_l）
-            facing("olive_capped_dark_slate", Mat.DEEPSLATE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 dark_slate_f）
             pillar("dark_slate_pillar", Mat.DEEPSLATE), // TODO: verify texture pairing — 端面為色彩相近的推測配對（來源 dark_slate_l）
-            facing("gray_capped_dark_slate", Mat.DEEPSLATE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 dark_slate_m）
             facing("violet_capped_dark_slate", Mat.DEEPSLATE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 dark_slate_q）
             facing("crimson_capped_ember_stone", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 ember_stone_heat3_b）
             facing("warm_capped_ember_stone", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 ember_stone_heat3_c）
-            facing("olive_capped_forest_floor", Mat.GRAVEL), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 forest_floor_moss1）
-            facing("crimson_capped_gray_strata", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 gray_strata_a）
-            facing("teal_capped_gray_strata", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 gray_strata_h）
-            facing("red_spotted_teal_capped_gray_strata", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 gray_strata_i）
-            facing("olive_capped_mossy_olive_earth", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 mossy_olive_earth_moss2）
-            facing("gray_capped_sky_block", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 sky_block_cloud2）
-            facing("teal_capped_teal_strata", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 teal_strata_c）
+            facing("teal_capped_bleached_sand", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 gray_strata_h）
 
             // ===== 隨機池回饋第二輪：新方塊 =====
             block("varied_dark_slate", Mat.DEEPSLATE).tones("gray", "mottled", "violet"),
-            block("framed_dark_slate", Mat.DEEPSLATE),
-            block("blotched_dark_slate", Mat.DEEPSLATE),
             block("ember_basalt", Mat.STONE),
             block("void_stone_bricks", Mat.STONE),
             facing("canyon_capped_crimson_strata", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 crimson_strata_i，rot90）
-            facing("bright_teal_capped_teal_strata", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 teal_strata_g，rot90）
             facing("gray_capped_void_stone", Mat.STONE), // TODO: verify texture pairing — 頂面／底面為色彩相近的推測配對（來源 void_stone_i，none）
-            pillar("void_stone_pillar", Mat.STONE), // TODO: verify texture pairing — 端面為色彩相近的推測配對（來源 void_stone_h，側面上下翻轉）
 
             // ===== 連接紋理邊框（非遞增） =====
-            block("teal_framed_panel", Mat.STONE).intProp("frame", 0, 6),
 
             // ===== 隨機變體池（weighted 多模型，無狀態屬性） =====
             block("dark_slate", Mat.DEEPSLATE).intProp("fade", 0, 4), // k → o,p → r,s → t,u：紫色漸少、灰綠漸多；4 = v，純灰無紫
@@ -225,36 +174,9 @@ public class ModBlocks {
             block("gray_strata", Mat.STONE).tones("teal", "lavender", "violet", "warm"),
             block("void_stone", Mat.STONE).tones("dark", "rusty", "olive"),
             block("violet_strata", Mat.STONE), // 只留 slate 色調；rose_strata 併入為隨機變體 h、i
-            facing("edged_stone", Mat.STONE).tones("olive", "warm").intProp("edge", 0, 3), // TODO: warm 的 edge=1~3 尚無專屬貼圖，暫用 e
-            block("smooth_stone", Mat.STONE).tones("light", "warm", "blue"),
-            block("stone_bricks", Mat.STONE).tones("smooth", "rough", "paneled", "dark"),
-            block("ridge_stone", Mat.STONE),
-            block("rich_dirt", Mat.GRAVEL),
-            block("veined_crimson_stone", Mat.STONE),
-            block("veined_teal_stone", Mat.STONE).tones("teal", "mottled"),
-            block("violet_marble", Mat.STONE),
-            block("aurum_lapis_ore", Mat.STONE),
-            block("circle_slate", Mat.DEEPSLATE),
-            block("framed_slate", Mat.DEEPSLATE),
-            block("labyrinth_marble", Mat.STONE),
-            block("labyrinth_marble_core", Mat.STONE),
-            block("rose_quartz_ore", Mat.STONE),
-            block("spiral_carved_stone", Mat.STONE),
-            block("teal_water_block", Mat.STONE),
-            block("violet_solid_block", Mat.STONE),
             block("void_obsidian", Mat.STONE),
             block("amber_sand", Mat.SAND).falling(0xE0B56D),
-            block("chiseled_stone_frame", Mat.STONE),
-            block("cinnabar_planks", Mat.WOOD),
-            block("concentric_stone", Mat.STONE),
-            block("dark_stone", Mat.STONE),
-            block("dense_foliage_block", Mat.GRASS),
-            block("honey_planks", Mat.WOOD),
-            block("meander_stone_bricks", Mat.STONE),
-            block("pale_sand", Mat.SAND).falling(0xEBC88A),
-            block("rosewood_planks", Mat.WOOD),
-            block("stone_variant", Mat.STONE),
-            block("walnut_planks", Mat.WOOD)
+            block("pale_sand", Mat.SAND).falling(0xEBC88A)
     );
 
     /**
@@ -263,40 +185,10 @@ public class ModBlocks {
      * 半磚、階梯、牆使用石頭預設狀態（第一個 tone / 第 0 階）的貼圖。
      */
     private static final List<String> BUILDING_SETS = List.of(
-            "crimson_vein_stone",
-            "amber_vein_stone",
-            "ember_stone",
-            "abyssal_strata",
-            "silted_strata",
-            "lichen_stone",
-            "bleached_sandstone",
-            "banded_mudstone",
-            "bleached_clay",
-            "ash_marble",
-            "teal_deep_block",
-            "rusted_dark_cobble",
-            "magma_vein_slate",
-            "frost_veined_stone",
-            "mossy_cobblestone",
-            "mossy_smooth_stone",
-            "mossy_olive_earth",
-            "varied_dark_slate",
-            "blotched_dark_slate",
-            "ember_basalt",
-            "dark_slate",
-            "crimson_strata",
-            "gray_strata",
-            "void_stone",
-            "violet_strata",
-            "smooth_stone",
-            "ridge_stone",
-            "veined_crimson_stone",
-            "veined_teal_stone",
-            "violet_marble",
-            "violet_solid_block",
-            "void_obsidian",
-            "dark_stone",
-            "stone_variant"
+            "crimson_vein_stone", "ember_stone", "abyssal_strata", "silted_strata", "bleached_sandstone",
+            "banded_mudstone", "ash_marble", "rusted_dark_cobble", "magma_vein_slate", "varied_dark_slate",
+            "ember_basalt", "dark_slate", "crimson_strata", "gray_strata", "void_stone",
+            "violet_strata", "void_obsidian"
     );
 
     /** 石頭 → 它的建材組（創造模式分頁依序排在石頭之後、自成一列）。 */

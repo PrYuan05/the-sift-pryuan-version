@@ -1,0 +1,373 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "jelly": "pysift:block/decor/blub_jelly_lamp",
+    "eye": "pysift:block/decor/blub_jelly_lamp_eye",
+    "particle": "pysift:block/decor/blub_jelly_lamp"
+  },
+  "elements": [
+    {
+      "from": [
+        5.2,
+        3.0,
+        4.9
+      ],
+      "to": [
+        6.8,
+        5.2,
+        6.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            0.0,
+            8.6,
+            2.2
+          ],
+          "texture": "#eye"
+        },
+        "south": {
+          "uv": [
+            7,
+            0.0,
+            8.6,
+            2.2
+          ],
+          "texture": "#eye"
+        },
+        "east": {
+          "uv": [
+            7,
+            0.0,
+            8.3,
+            2.2
+          ],
+          "texture": "#eye"
+        },
+        "west": {
+          "uv": [
+            7,
+            0.0,
+            8.3,
+            2.2
+          ],
+          "texture": "#eye"
+        },
+        "up": {
+          "uv": [
+            7,
+            0.0,
+            8.6,
+            1.3
+          ],
+          "texture": "#eye"
+        },
+        "down": {
+          "uv": [
+            7,
+            0.0,
+            8.6,
+            1.3
+          ],
+          "texture": "#eye"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        9.2,
+        3.0,
+        4.9
+      ],
+      "to": [
+        10.8,
+        5.2,
+        6.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            0.0,
+            8.6,
+            2.2
+          ],
+          "texture": "#eye"
+        },
+        "south": {
+          "uv": [
+            7,
+            0.0,
+            8.6,
+            2.2
+          ],
+          "texture": "#eye"
+        },
+        "east": {
+          "uv": [
+            7,
+            0.0,
+            8.3,
+            2.2
+          ],
+          "texture": "#eye"
+        },
+        "west": {
+          "uv": [
+            7,
+            0.0,
+            8.3,
+            2.2
+          ],
+          "texture": "#eye"
+        },
+        "up": {
+          "uv": [
+            7,
+            0.0,
+            8.6,
+            1.3
+          ],
+          "texture": "#eye"
+        },
+        "down": {
+          "uv": [
+            7,
+            0.0,
+            8.6,
+            1.3
+          ],
+          "texture": "#eye"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        8,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#jelly"
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#jelly"
+        },
+        "east": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#jelly"
+        },
+        "west": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#jelly"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#jelly"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#jelly"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        4.5,
+        8,
+        7
+      ],
+      "to": [
+        6.5,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            3,
+            6.0,
+            7
+          ],
+          "texture": "#jelly"
+        },
+        "south": {
+          "uv": [
+            4,
+            3,
+            6.0,
+            7
+          ],
+          "texture": "#jelly"
+        },
+        "east": {
+          "uv": [
+            4,
+            3,
+            6,
+            7
+          ],
+          "texture": "#jelly"
+        },
+        "west": {
+          "uv": [
+            4,
+            3,
+            6,
+            7
+          ],
+          "texture": "#jelly"
+        },
+        "up": {
+          "uv": [
+            4,
+            3,
+            6.0,
+            5
+          ],
+          "texture": "#jelly"
+        },
+        "down": {
+          "uv": [
+            4,
+            3,
+            6.0,
+            5
+          ],
+          "texture": "#jelly"
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          5.5,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        9.5,
+        8,
+        7
+      ],
+      "to": [
+        11.5,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            3,
+            12.0,
+            7
+          ],
+          "texture": "#jelly"
+        },
+        "south": {
+          "uv": [
+            10,
+            3,
+            12.0,
+            7
+          ],
+          "texture": "#jelly"
+        },
+        "east": {
+          "uv": [
+            10,
+            3,
+            12,
+            7
+          ],
+          "texture": "#jelly"
+        },
+        "west": {
+          "uv": [
+            10,
+            3,
+            12,
+            7
+          ],
+          "texture": "#jelly"
+        },
+        "up": {
+          "uv": [
+            10,
+            3,
+            12.0,
+            5
+          ],
+          "texture": "#jelly"
+        },
+        "down": {
+          "uv": [
+            10,
+            3,
+            12.0,
+            5
+          ],
+          "texture": "#jelly"
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          10.5,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    }
+  ]
+}

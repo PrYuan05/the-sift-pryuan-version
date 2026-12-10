@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "pysift:block/teal_deep_block/teal_deep_block_depth2"
-  }
-}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "pysift:block/void_obsidian/cracked_void_obsidian_bricks"
+  }
+}

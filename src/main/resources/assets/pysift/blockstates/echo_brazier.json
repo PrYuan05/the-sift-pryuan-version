@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "pysift:block/decor/echo_brazier"
+    },
+    "lit=false": {
+      "model": "pysift:block/decor/echo_brazier_unlit"
+    }
+  }
+}

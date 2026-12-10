@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "pysift:block/stone_variant/stone_variant",
-    "top": "pysift:block/stone_variant/stone_variant",
-    "side": "pysift:block/stone_variant/stone_variant"
-  }
-}

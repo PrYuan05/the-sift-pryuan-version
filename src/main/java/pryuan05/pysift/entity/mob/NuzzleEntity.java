@@ -8,17 +8,22 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,18 +47,20 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 import pryuan05.pysift.PySift;
 import pryuan05.pysift.block.SiftColors;
-import pryuan05.pysift.entity.PysiftAnimalEntity;
+import pryuan05.pysift.entity.ModEntities;
+import pryuan05.pysift.entity.PysiftBreedableEntity;
+import pryuan05.pysift.progression.SiftFarming;
 
 /**
- * 蹭蹭怪（溫馴，被動）。
+ * 蹭蹭怪（溫馴，被動，可繁殖）。
  * <ul>
  *   <li>會主動走向 10 格內的玩家蹭臉（動畫 nuzzle），給予 10 秒發光與生命恢復 I；冷卻 60 秒。</li>
  *   <li>被攻擊時尖叫，並以 1.5 倍速度逃離攻擊者 10 秒。</li>
- *   <li>像原版的羊（使用者）：剪刀剪毛掉 1～3 個羊毛（沒染色是紅色羊毛，染過是對應原版或隙浮顏色的羊毛），剪過的毛 2～4 分鐘長回來；
- *       原版 16 色染料與本模組 9 種隙浮染料皆可右鍵把毛染色，且完整適應普通／熱帶／寒帶氣候變體外觀。發射器也能剪（{@link Shearable}）。</li>
+ *   <li>繁殖：餵食靈莓（{@link SiftFarming#SOUL_BERRIES}）進入發情並生出專屬幼年造型的蹭蹭怪寶寶，且遺傳親代毛色（原版 16 色與隙浮 9 色皆可）。</li>
+ *   <li>剪毛＆染色：剪刀剪毛掉 1～3 個羊毛，原版 16 色＋隙浮 9 色染料皆可右鍵染色，完整適應普通／熱帶／寒帶氣候變體。</li>
  * </ul>
  */
-public class NuzzleEntity extends PysiftAnimalEntity implements Shearable {
+public class NuzzleEntity extends PysiftBreedableEntity implements Shearable {
     /** 毛：低 5 位元＝染色（0 天生色，1..16 原版 DyeColor 0..15，17..25 本模組 SiftColor 0..8），0x20＝剪過。 */
     private static final EntityDataAccessor<Byte> DATA_FUR = SynchedEntityData.defineId(NuzzleEntity.class, EntityDataSerializers.BYTE);
     private static final int SHEARED = 0x20;
@@ -61,24 +68,54 @@ public class NuzzleEntity extends PysiftAnimalEntity implements Shearable {
     private int nuzzleCooldown = 100;
     private int furRegrow;
 
-    public NuzzleEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
+    public NuzzleEntity(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return PysiftAnimalEntity.createAnimalAttributes()
+        return Animal.createAnimalAttributes()
                 .add(Attributes.MAX_HEALTH, 10.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.30);
+    }
+
+    public static boolean isBreedingFood(ItemStack stack) {
+        return stack.is(SiftFarming.SOUL_BERRIES);
     }
 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, LivingEntity.class, 12.0f, 1.5, 1.5, this::isRecentAttacker));
-        this.goalSelector.addGoal(3, new NuzzlePlayerGoal());
+        this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.15, NuzzleEntity::isBreedingFood, false));
+        this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.15));
+        this.goalSelector.addGoal(5, new NuzzlePlayerGoal());
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0f));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    public boolean isFood(ItemStack stack) {
+        return isBreedingFood(stack);
+    }
+
+    @Override
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        NuzzleEntity baby = ModEntities.NUZZLE.create(level, EntitySpawnReason.BREEDING);
+        if (baby != null) {
+            inheritClimate(baby, partner);
+            if (partner instanceof NuzzleEntity other) {
+                NuzzleEntity donor = this.random.nextBoolean() ? this : other;
+                if (donor.getSiftFurColor() != null) {
+                    baby.setSiftFurColor(donor.getSiftFurColor());
+                } else if (donor.getFurColor() != null) {
+                    baby.setFurColor(donor.getFurColor());
+                }
+            }
+            pryuan05.pysift.progression.StoryTriggers.nearbyBabyBred(level, this.position(), "nuzzle");
+        }
+        return baby;
     }
 
     private boolean isRecentAttacker(LivingEntity e) {
@@ -165,6 +202,9 @@ public class NuzzleEntity extends PysiftAnimalEntity implements Shearable {
                 setSiftFurColor(siftDye.color);
                 level().playSound(null, this, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0f, 1.0f);
                 stack.consume(1, player);
+                if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    pryuan05.pysift.progression.StoryTriggers.siftRainbowNuzzle(sp);
+                }
             }
             return InteractionResult.SUCCESS;
         }
@@ -281,13 +321,21 @@ public class NuzzleEntity extends PysiftAnimalEntity implements Shearable {
                 return;
             }
             getNavigation().stop();
-            nuzzleCooldown = 1200;
+            nuzzleCooldown = isBaby() ? 700 : 1200;
             triggerAnim("skill", "nuzzle");
-            playSound(pryuan05.pysift.sound.ModSounds.NUZZLE_NUZZLE, 1.0f, 1.0f);
-            player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0), NuzzleEntity.this);
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0), NuzzleEntity.this);
+            playSound(pryuan05.pysift.sound.ModSounds.NUZZLE_NUZZLE, 1.0f, isBaby() ? 1.38f : 1.0f);
+            if (isBaby()) {
+                // 小蹭蹭怪蹭腳邊：短暫 6 秒毛茸茸暖意（回復 I）＋ 觸發「毛茸茸的暖意」進度
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0), NuzzleEntity.this);
+                if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    pryuan05.pysift.progression.StoryTriggers.warmNuzzle(sp);
+                }
+            } else {
+                player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0), NuzzleEntity.this);
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0), NuzzleEntity.this);
+            }
             if (level() instanceof ServerLevel level) {
-                level.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 5, 0.4, 0.3, 0.4, 0.0);
+                level.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), isBaby() ? 7 : 5, 0.4, 0.3, 0.4, 0.0);
             }
         }
 

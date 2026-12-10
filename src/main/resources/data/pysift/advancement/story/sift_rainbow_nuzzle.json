@@ -1,0 +1,23 @@
+{
+  "parent": "pysift:story/warm_nuzzle",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "pysift:teal_wool"
+    },
+    "title": {
+      "translate": "advancements.pysift.story.sift_rainbow_nuzzle.title"
+    },
+    "description": {
+      "translate": "advancements.pysift.story.sift_rainbow_nuzzle.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

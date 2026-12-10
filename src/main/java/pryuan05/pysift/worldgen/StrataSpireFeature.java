@@ -43,7 +43,7 @@ import java.util.Optional;
  */
 public record StrataSpireFeature(IntProvider tiers, IntProvider radius, IntProvider capSteps, int bandEvery,
                                  Holder<BlockStateProvider> top, List<Holder<BlockStateProvider>> body,
-                                 Optional<Holder<BlockStateProvider>> band) implements Feature {
+                                 Optional<Holder<BlockStateProvider>> band, boolean sharpBands) implements Feature {
     private static final int MAX_RADIUS = 18;
     /** 原點在區塊中心時，feature 可寫入範圍到原點的最近距離。 */
     private static final float MAX_REACH = 23.0F;
@@ -57,7 +57,8 @@ public record StrataSpireFeature(IntProvider tiers, IntProvider radius, IntProvi
             Codec.intRange(0, 32).optionalFieldOf("band_every", 0).forGetter(StrataSpireFeature::bandEvery),
             BlockStateProvider.CODEC.fieldOf("top").forGetter(StrataSpireFeature::top),
             BlockStateProvider.CODEC.listOf(1, 8).fieldOf("body").forGetter(StrataSpireFeature::body),
-            BlockStateProvider.CODEC.optionalFieldOf("band").forGetter(StrataSpireFeature::band)
+            BlockStateProvider.CODEC.optionalFieldOf("band").forGetter(StrataSpireFeature::band),
+            Codec.BOOL.optionalFieldOf("sharp_bands", false).forGetter(StrataSpireFeature::sharpBands)
     ).apply(instance, StrataSpireFeature::new));
 
     public static final MapCodec<StrataSpireFeature> TYPE = Registry.register(
@@ -194,8 +195,13 @@ public record StrataSpireFeature(IntProvider tiers, IntProvider radius, IntProvi
         return out;
     }
 
-    /** body 由上到下漸層；交界處以 ±半格的抖動混合。 */
+    /** body 由上到下漸層；sharpBands=true 時每層為 100% 純色水平層理（不抖動混色），否則交界處以 ±半格抖動混合。 */
     private BlockState bodyAt(WorldGenLevel level, RandomSource random, BlockPos pos, int h, int height) {
+        if (sharpBands) {
+            int tierFromTop = (height - 1 - h) / TIER_HEIGHT;
+            int index = Math.floorMod(tierFromTop, body.size());
+            return body.get(index).value().getState(level, random, pos);
+        }
         float depth = 1.0F - (h + 0.5F) / height;                      // 0 = 塔頂，1 = 塔底
         float jitter = (random.nextFloat() - 0.5F) / body.size();
         int index = Mth.clamp((int) ((depth + jitter) * body.size()), 0, body.size() - 1);

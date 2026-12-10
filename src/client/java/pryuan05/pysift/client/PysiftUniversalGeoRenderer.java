@@ -18,6 +18,8 @@ public class PysiftUniversalGeoRenderer<T extends Entity & GeoEntity> extends Ge
     private static final DataTicket<Boolean> LONG_DEATH = DataTicket.create("pysift_long_death", Boolean.class);
     /** 動物的氣候變體（{@link ClimateVariant}），PysiftUniversalGeoModel 用來換貼圖。 */
     public static final DataTicket<Integer> CLIMATE = DataTicket.create("pysift_climate", Integer.class);
+    /** 是否為幼年個體（用於切換專屬幼年模型與貼圖）。 */
+    public static final DataTicket<Boolean> BABY = DataTicket.create("pysift_baby", Boolean.class);
 
     public PysiftUniversalGeoRenderer(EntityRendererProvider.Context context, String entityId) {
         super(context, new PysiftUniversalGeoModel<>(entityId));
@@ -36,6 +38,7 @@ public class PysiftUniversalGeoRenderer<T extends Entity & GeoEntity> extends Ge
         super.addRenderData(animatable, relatedObject, renderState, partialTick);
         ((GeoRenderState) renderState).addGeckolibData(LONG_DEATH, longDeath(animatable));
         ((GeoRenderState) renderState).addGeckolibData(CLIMATE, ClimateVariant.of(animatable));
+        ((GeoRenderState) renderState).addGeckolibData(BABY, animatable instanceof LivingEntity living && living.isBaby());
     }
 
     /** 有自己完整死亡動畫的生物不套用原版的倒地翻轉（否則動畫會被整個轉 90 度）。 */

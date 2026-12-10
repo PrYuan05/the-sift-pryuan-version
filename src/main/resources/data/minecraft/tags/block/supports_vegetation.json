@@ -1,12 +1,7 @@
 {
   "replace": false,
   "values": [
-    "pysift:meadow_grass_block",
-    "pysift:rich_dirt",
-    "pysift:forest_floor",
-    "pysift:ash_capped_crimson",
     "pysift:crimson_strata",
-    "pysift:ash_capped_violet",
     "pysift:violet_strata",
     "pysift:crimson_capped_void_stone",
     "pysift:canyon_capped_crimson_strata",
@@ -18,6 +13,7 @@
     "pysift:abyssal_strata",
     "pysift:dark_slate",
     "pysift:silted_strata",
+    "pysift:teal_capped_bleached_sand",
     "pysift:capped_crimson_vein_stone",
     "pysift:ember_basalt",
     "pysift:rusted_dark_cobble",

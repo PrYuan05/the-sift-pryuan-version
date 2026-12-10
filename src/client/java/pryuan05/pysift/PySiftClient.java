@@ -46,6 +46,9 @@ public class PySiftClient implements ClientModInitializer {
         // 八音儀式的共鳴唱片盒：升起動畫、旋轉的唱片、彩色光柱
         BlockEntityRendererRegistry.register(pryuan05.pysift.block.RitualBlocks.RESONANT_JUKEBOX_ENTITY,
                 pryuan05.pysift.client.render.ResonantJukeboxRenderer::new);
+        // 靈魂風鈴：天花板支點阻尼鐘擺搖晃動畫
+        BlockEntityRendererRegistry.register(pryuan05.pysift.block.SiftDecorBlocks.SOUL_WIND_CHIME_ENTITY,
+                pryuan05.pysift.client.render.SoulWindChimeRenderer::new);
         // 靈魂晶塊：4 象限 CTM 外殼 + 3×3×3 子方塊無縫晶核（消除 2×2 空洞與側面暗影）
         SoulCrystalModel.register();
         SoulWillowWoodClient.register();

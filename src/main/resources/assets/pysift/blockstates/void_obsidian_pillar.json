@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "pysift:block/void_obsidian_pillar/void_obsidian_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "pysift:block/void_obsidian_pillar/void_obsidian_pillar"
+    },
+    "axis=z": {
+      "model": "pysift:block/void_obsidian_pillar/void_obsidian_pillar_horizontal",
+      "x": 90
+    }
+  }
+}

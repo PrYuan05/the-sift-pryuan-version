@@ -12,6 +12,11 @@ public class BlubModel extends DefaultedEntityGeoModel<BlubEntity> {
     private static final Identifier MODEL_MEADOWS = PySift.id("entity/blub_meadows");
     private static final Identifier MODEL_RAVINES = PySift.id("entity/blub_ravines");
     private static final Identifier MODEL_FUNGAL = PySift.id("entity/blub_fungal");
+    private static final Identifier MODEL_BABY_SOUL_ENGORGED = PySift.id("entity/blub_baby");
+    private static final Identifier MODEL_BABY_CARAPACE = PySift.id("entity/blub_carapace_baby");
+    private static final Identifier MODEL_BABY_MEADOWS = PySift.id("entity/blub_meadows_baby");
+    private static final Identifier MODEL_BABY_RAVINES = PySift.id("entity/blub_ravines_baby");
+    private static final Identifier MODEL_BABY_FUNGAL = PySift.id("entity/blub_fungal_baby");
 
     private static final Identifier TEX_SOUL_ENGORGED = PySift.id("textures/entity/blub.png");
     private static final Identifier TEX_CARAPACE = PySift.id("textures/entity/blub_carapace.png");
@@ -32,6 +37,15 @@ public class BlubModel extends DefaultedEntityGeoModel<BlubEntity> {
     @Override
     public Identifier getModelResource(GeoRenderState renderState) {
         BlubEntity.Variant variant = renderState.getOrDefaultGeckolibData(BlubRenderer.VARIANT, BlubEntity.Variant.SOUL_ENGORGED);
+        if (renderState.getOrDefaultGeckolibData(PysiftUniversalGeoRenderer.BABY, false)) {
+            return switch (variant) {
+                case CARAPACE -> MODEL_BABY_CARAPACE;
+                case MEADOWS -> MODEL_BABY_MEADOWS;
+                case RAVINES -> MODEL_BABY_RAVINES;
+                case FUNGAL -> MODEL_BABY_FUNGAL;
+                case SOUL_ENGORGED -> MODEL_BABY_SOUL_ENGORGED;
+            };
+        }
         return switch (variant) {
             case CARAPACE -> MODEL_CARAPACE;
             case MEADOWS -> MODEL_MEADOWS;

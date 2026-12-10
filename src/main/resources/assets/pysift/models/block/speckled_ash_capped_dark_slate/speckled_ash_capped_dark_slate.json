@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "pysift:block/speckled_ash_capped_dark_slate/speckled_ash_capped_dark_slate_top",
-    "side": "pysift:block/speckled_ash_capped_dark_slate/speckled_ash_capped_dark_slate_side",
-    "bottom": "pysift:block/speckled_ash_capped_dark_slate/speckled_ash_capped_dark_slate_bottom"
-  }
-}

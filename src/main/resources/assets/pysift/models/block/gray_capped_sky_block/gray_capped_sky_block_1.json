@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "pysift:block/gray_capped_sky_block/gray_capped_sky_block_top",
-    "bottom": "pysift:block/sky_block/sky_block_cloud1",
-    "side": "pysift:block/sky_block/sky_block_cloud2"
-  }
-}
