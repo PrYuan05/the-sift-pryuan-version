@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_column",
-  "textures": {
-    "end": "pysift:block/chiseled_stone_frame/chiseled_stone_frame_top",
-    "side": "pysift:block/chiseled_stone_frame/chiseled_stone_frame"
-  }
-}

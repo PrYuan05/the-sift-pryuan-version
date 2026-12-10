@@ -109,9 +109,10 @@ public class PollinatorEntity extends PysiftGeoEntity {
         return state.is(BlockTags.CROPS) || state.is(BlockTags.SAPLINGS);
     }
 
-    /** 走到作物旁邊，每 2 秒施一次骨粉，最多 3 次。 */
+    /** 走到作物或背上種花的泥板獸旁邊，每 2 秒施加一次授粉加速！ */
     private class PollinateGoal extends Goal {
         private BlockPos plant;
+        private SlabberEntity slabber;
         private int ticks;
         private int pulses;
 
@@ -125,6 +126,14 @@ public class PollinatorEntity extends PysiftGeoEntity {
                 return false;
             }
             pollinateCooldown = 100;   // 找不到時也不要每 tick 搜尋
+            // 優先尋找附近背上有花且尚未長滿的成年泥板獸幫忙授粉！
+            slabber = level.getEntitiesOfClass(SlabberEntity.class, getBoundingBox().inflate(10.0),
+                    s -> s.isAlive() && !s.isBaby() && !s.getFlower().isEmpty() && s.getGrowth() < SlabberEntity.MAX_GROWTH)
+                    .stream().min(Comparator.comparingDouble(PollinatorEntity.this::distanceToSqr)).orElse(null);
+            if (slabber != null) {
+                plant = null;
+                return true;
+            }
             BlockPos c = blockPosition();
             plant = BlockPos.betweenClosedStream(c.offset(-8, -4, -8), c.offset(8, 2, 8))
                     .filter(p -> {
@@ -139,6 +148,10 @@ public class PollinatorEntity extends PysiftGeoEntity {
 
         @Override
         public boolean canContinueToUse() {
+            if (slabber != null) {
+                return slabber.isAlive() && !slabber.getFlower().isEmpty() && slabber.getGrowth() < SlabberEntity.MAX_GROWTH
+                        && pulses < 1 && ticks < 240 && getTarget() == null;
+            }
             return plant != null && pulses < 3 && ticks < 400 && getTarget() == null && isPlant(level().getBlockState(plant));
         }
 
@@ -151,6 +164,27 @@ public class PollinatorEntity extends PysiftGeoEntity {
         @Override
         public void tick() {
             ticks++;
+            if (slabber != null) {
+                getLookControl().setLookAt(slabber, 30.0f, 30.0f);
+                if (distanceToSqr(slabber) > 2.6 * 2.6) {
+                    if (getNavigation().isDone() || ticks % 15 == 0) {
+                        getNavigation().moveTo(slabber, 1.05);
+                    }
+                    return;
+                }
+                getNavigation().stop();
+                if (ticks % 30 == 0 && level() instanceof ServerLevel level) {
+                    if (!slabber.getFlower().isEmpty() && slabber.getGrowth() < SlabberEntity.MAX_GROWTH) {
+                        slabber.setFlower(slabber.getFlower(), slabber.getGrowth() + 1);
+                        level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
+                                slabber.getX(), slabber.getY() + slabber.getBbHeight() + 0.2, slabber.getZ(), 10, 0.45, 0.3, 0.45, 0.02);
+                        slabber.playSound(SoundEvents.BONE_MEAL_USE, 0.9f, 1.2f);
+                        triggerAnim("skill", "pollinate");
+                    }
+                    pulses++;
+                }
+                return;
+            }
             Vec3 spot = Vec3.atBottomCenterOf(plant);
             getLookControl().setLookAt(spot.x, spot.y, spot.z);
             if (distanceToSqr(spot) > 2.25 * 2.25) {
@@ -176,6 +210,7 @@ public class PollinatorEntity extends PysiftGeoEntity {
         @Override
         public void stop() {
             plant = null;
+            slabber = null;
             pollinateCooldown = 400;
         }
     }

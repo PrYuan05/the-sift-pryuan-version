@@ -1,0 +1,9 @@
+{
+  "type": "pysift:cliff_vines",
+  "tries": 32,
+  "min_length": 2,
+  "max_length": 6,
+  "glow_chance": 0.1,
+  "xz_spread": 8,
+  "y_spread": 16
+}

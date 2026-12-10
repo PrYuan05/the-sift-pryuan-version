@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from palette_lib import project_paths, lj, wj, entries, res_path, sha1, lab, lum
-from chiseled_tops import smooth_top
+from chiseled_tops import smooth_top, stone_palette
 
 P, RES, A, D = project_paths(sys.argv[1])
 ASSETS = RES / "assets"
@@ -120,29 +120,70 @@ def bricks(img):
     return out
 
 
-def chiseled(img):
+def chiseled(img, seed="chiseled"):
     """Chiseled bricks: two stacked 16x8 panels (like vanilla chiseled stone bricks) each with a bevelled
-    frame and a carved centre motif, mortar line between the panels."""
-    pal = levels(img)
+    frame, carved centre motif, mortar line between panels, and organic stone-grain micro-texture so flat
+    bands never look like solid plastic fills."""
+    import random
+    # stone_palette returns [0=lightest .. 6=darkest]; map to intuitive indices:
+    # 0=brightest bevel, 1=light highlight, 2=upper mid, 3=base, 4=lower mid, 5=groove shadow, 6=mortar
+    pal = stone_palette(img)
+    rnd = random.Random(f"chiseled_side_v2:{seed}")
     out = Image.new("RGB", (16, 16))
     for y in range(16):
         py = y % 8
         for x in range(16):
+            # Symmetric noise key for subtle stone-grain modulation while keeping crisp carved relief
+            sx = min(x, 15 - x)
+            n = ((sx * 7 + y * 13 + (hash(seed) & 0xFF)) * 2654435761) & 0xFF
             if py == 7:
-                c = pal[0]                                     # mortar between panels / tiles
-            elif x in (0, 15) or py == 0:
-                c = pal[4] if (py == 0 or x == 0) else pal[1]  # bevel: light top/left, dark right
+                # Mortar line between panels (alternating deep #6 and #5)
+                idx = 6 if (x + (y // 8) * 3) % 3 != 0 else 5
+            elif py == 0:
+                # Top lit bevel of each panel (#1/#2 with stone variation)
+                idx = 0 if (x in (0, 1, 7, 8) and y == 0) else (1 if (x + y) % 3 != 0 else 2)
+            elif x == 0:
+                # Left lit bevel
+                idx = 1 if py in (1, 2, 3) else 2
+            elif x == 15:
+                # Right shaded bevel
+                idx = 5 if py in (3, 4, 5, 6) else 4
             elif py == 6:
-                c = pal[1]                                     # bottom bevel
+                # Bottom shaded bevel
+                idx = 5 if (x % 3 != 0) else 4
             else:
                 dx, dy = abs(x - 7.5), abs(py - 3)
                 if dx <= 1.5 and dy <= 1:
-                    c = pal[2]                                 # carved centre recess
+                    # Carved centre raised boss (top-left lit, bottom-right shaded + micro-grain)
+                    if py == 2 and x in (6, 7):
+                        idx = 1
+                    elif py == 4 and x in (8, 9):
+                        idx = 4
+                    else:
+                        idx = 2 if (n % 3 == 0) else 3
                 elif (dx <= 3.5 and dy == 2) or (dx in (2.5, 3.5) and dy <= 2):
-                    c = pal[1]                                 # carved groove around the centre
+                    # Carved groove around the centre: top/left inner shadow deeper, bottom/right catches light
+                    if py == 1 or (x in (4, 5) and py <= 4):
+                        idx = 6 if (n % 2 == 0) else 5
+                    elif py == 5:
+                        idx = 2 if (n % 2 == 0) else 3  # lower lip catches top-left light!
+                    else:
+                        idx = 5 if (n % 3 != 0) else 4
                 else:
-                    c = pal[3]
-            out.putpixel((x, y), c)
+                    # Flat stone panel wings: rich 2-3 px stone grain (#2, #3, #4)
+                    # Cluster horizontally in pairs for natural stone strata
+                    pair_n = (((x // 2) * 11 + y * 17 + (hash(seed) & 0x7F)) * 1103515245) & 0xFF
+                    r = pair_n % 10
+                    if r < 3:
+                        idx = 2
+                    elif r < 7:
+                        idx = 3
+                    else:
+                        idx = 4
+                    # Subtle top-left bevel catch next to groove
+                    if py == 1 and dx > 3.5:
+                        idx = max(1, idx - 1)
+            out.putpixel((x, y), pal[idx])
     return out
 
 

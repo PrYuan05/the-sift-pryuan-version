@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "pysift:block/varied_dark_slate/polished_varied_dark_slate"
+  }
+}

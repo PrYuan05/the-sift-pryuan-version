@@ -12,6 +12,7 @@ import pryuan05.pysift.block.ModVegetation;
 import pryuan05.pysift.block.SoulCrystal;
 import pryuan05.pysift.block.SandstoneFamily;
 import pryuan05.pysift.block.SoulshaleFamily;
+import pryuan05.pysift.block.VoidObsidianFamily;
 import pryuan05.pysift.block.VoidStoneFamily;
 import pryuan05.pysift.block.StoneFamilies;
 import pryuan05.pysift.block.SoulWillowWood;
@@ -52,7 +53,9 @@ public class PySift implements ModInitializer {
         SoulWillowWood.register();
         SandstoneFamily.register();          // 每種沙的砂岩建材組
         VoidStoneFamily.register();          // 虛黑岩的磨製、磚瓦、裂紋、平滑建材
+        VoidObsidianFamily.register();       // 虛空黑曜石的磨製、磚瓦、裂紋、平滑建材與柱
         SoulshaleFamily.register();          // 魂頁岩：深板岩家族的形式，雕紋魂頁岩的配色
+        pryuan05.pysift.block.VariedDarkSlateFamily.register(); // 雜色深色板岩完整磚瓦／磨製／裂紋／平滑家族
         StoneFamilies.register();            // 升級石材的額外建材形式（平滑灰大理石…）
         SoulCrystal.register();
         pryuan05.pysift.block.PointedStones.register();   // 尖石：每種洞穴自己的滴水石（v2.1.0）
@@ -75,6 +78,7 @@ public class PySift implements ModInitializer {
         pryuan05.pysift.entity.ClimateVariant.register();   // 動物的熱帶／寒帶變體
         ModItems.registerModItems();
         pryuan05.pysift.block.SiftColors.register();   // 9 種新顏色：染料與彩色方塊
+        pryuan05.pysift.block.SiftDecorBlocks.register();   // 靈魂風鈴、迴音火盆、噗魯怪果凍燈、9色隙浮紙燈籠
         pryuan05.pysift.soulpower.SoulPower.register();  // 靈魂動力：引擎、傳動軸、靈魂振波、研磨機
         SiftPortalRitual.register();
         BossLocateCommand.register();

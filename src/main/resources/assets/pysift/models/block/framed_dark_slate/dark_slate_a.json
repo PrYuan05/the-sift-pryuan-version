@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "pysift:block/framed_dark_slate/dark_slate_a"
-  }
-}

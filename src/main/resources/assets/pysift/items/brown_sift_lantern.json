@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "pysift:block/decor/sift_lantern",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -8170446
+      }
+    ]
+  }
+}

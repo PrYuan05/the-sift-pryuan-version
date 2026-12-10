@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "pysift:block/void_obsidian_pillar/void_obsidian_pillar_top",
+    "side": "pysift:block/void_obsidian_pillar/void_obsidian_pillar_side"
+  }
+}

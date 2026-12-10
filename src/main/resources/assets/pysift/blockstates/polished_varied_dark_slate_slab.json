@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "pysift:block/polished_varied_dark_slate_slab/polished_varied_dark_slate_slab"
+    },
+    "type=double": {
+      "model": "pysift:block/polished_varied_dark_slate/polished_varied_dark_slate"
+    },
+    "type=top": {
+      "model": "pysift:block/polished_varied_dark_slate_slab/polished_varied_dark_slate_slab_top"
+    }
+  }
+}

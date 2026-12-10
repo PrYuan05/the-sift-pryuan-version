@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "pysift:block/veined_crimson_stone/veined_crimson_stone_b",
-    "top": "pysift:block/veined_crimson_stone/veined_crimson_stone_b",
-    "side": "pysift:block/veined_crimson_stone/veined_crimson_stone_b"
-  }
-}

@@ -43,7 +43,7 @@ while todo:
             todo.append(name)
 
 # the user's picks: shown with the generated blocks in the main tab even where world generation does not place them
-FRONT = {"crimson_strata", "violet_strata"}
+FRONT = {"crimson_strata", "violet_strata", "siftite_block", "raw_siftite_block", "raw_patina_block", "soulite_block"}
 used |= FRONT & blocks
 
 # item tag pysift:in_worldgen (creative tab ordering, CreativeLayout): the used blocks, plus the spawn eggs of the mobs

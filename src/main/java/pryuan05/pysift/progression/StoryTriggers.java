@@ -40,6 +40,33 @@ public final class StoryTriggers {
         nearby(level, at, "sifted");
     }
 
+    /** 被小親暱獸蹭蹭撒嬌。 */
+    public static void warmNuzzle(ServerPlayer player) {
+        award(player, "warm_nuzzle");
+    }
+
+    /** 親眼看見 4 隻疊在一起的噗魯怪塔。 */
+    public static void blubTower(ServerPlayer player) {
+        award(player, "blub_tower");
+    }
+
+    /** 將親暱獸染成隙浮專屬 9 色之一。 */
+    public static void siftRainbowNuzzle(ServerPlayer player) {
+        award(player, "sift_rainbow_nuzzle");
+    }
+
+    /** 用調音叉讓 3 隻以上歌者同時共鳴合唱。 */
+    public static void miniChoir(ServerPlayer player) {
+        award(player, "mini_choir");
+    }
+
+    /** 繁殖出 5 種友善生物幼體（criteria: nuzzle / slabber / echo_golem / lootkin / blub）。 */
+    public static void nearbyBabyBred(ServerLevel level, Vec3 at, String mobCriterion) {
+        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(at, at).inflate(18.0))) {
+            awardCriterion(p, "baby_collection", mobCriterion);
+        }
+    }
+
     private static void nearby(ServerLevel level, Vec3 at, String name) {
         for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(at, at).inflate(32.0))) {
             award(p, name);
@@ -47,9 +74,13 @@ public final class StoryTriggers {
     }
 
     public static void award(ServerPlayer player, String name) {
+        awardCriterion(player, name, "done");
+    }
+
+    public static void awardCriterion(ServerPlayer player, String name, String criterion) {
         AdvancementHolder adv = player.level().getServer().getAdvancements().get(PySift.id("story/" + name));
         if (adv != null) {
-            player.getAdvancements().award(adv, "done");
+            player.getAdvancements().award(adv, criterion);
         }
     }
 }

@@ -25,8 +25,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
@@ -144,10 +147,14 @@ public class BlubEntity extends TamableAnimal implements GeoEntity {
     }
 
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(BlubEntity.class, EntityDataSerializers.INT);
+    /** 野外布魯布疊疊樂最高疊幾隻（只有最上面那隻能跳上／跳下）。 */
+    public static final int MAX_STACK = 4;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     /** 正叼著、要送回給主人的東西（不放在手上，免得武器加到攻擊力或被當成裝備掉落）。 */
     private ItemStack carried = ItemStack.EMPTY;
+    /** 疊疊樂跳上／跳下的冷卻 tick（避免剛跳下來立刻又跳回去）。 */
+    private int stackCooldown;
 
     public BlubEntity(EntityType<? extends TamableAnimal> entityType, Level level) {
         super(entityType, level);
@@ -183,7 +190,77 @@ public class BlubEntity extends TamableAnimal implements GeoEntity {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, spawnData);
         Variant variant = determineVariant(level, this.blockPosition(), this.random);
         this.setVariant(variant);
+        // 野外自然生成時約 35% 機率出現經典的「4 隻疊疊樂布魯布塔」（最上面有機會是一隻寶寶布魯布！）
+        if ((reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION)
+                && !this.isBaby() && this.random.nextFloat() < 0.35f) {
+            BlubEntity below = this;
+            for (int tier = 1; tier < MAX_STACK; tier++) {
+                BlubEntity rider = ModEntities.BLUB.create(level.getLevel(), EntitySpawnReason.JOCKEY);
+                if (rider == null) {
+                    break;
+                }
+                rider.setVariant(variant);
+                if (tier == MAX_STACK - 1 && this.random.nextFloat() < 0.25f) {
+                    rider.setBaby(true);
+                }
+                rider.snapTo(this.getX(), this.getY() + tier * 0.54, this.getZ(), this.getYRot(), 0.0f);
+                rider.stackCooldown = 120 + this.random.nextInt(160);
+                level.addFreshEntity(rider);
+                rider.startRiding(below, true, false);
+                below = rider;
+            }
+            this.stackCooldown = 120 + this.random.nextInt(160);
+        }
         return data;
+    }
+
+    // ---------------------------------------------------------------- 疊疊樂（4 隻布魯布塔：只有最上面能跳上跳下）
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+        // blub.geo.json 身體頂端在 y = 2 + 7 = 9 px (0.5625 格)，而碰撞箱高 0.8 格；
+        // 設為 0.54 * scale 讓疊在頭上的布魯布緊貼果凍頭頂、完全不會懸空
+        return new Vec3(0.0, 0.54 * scale, 0.0);
+    }
+
+    @Override
+    public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
+        return Vec3.ZERO;
+    }
+
+    /** 是否為疊疊樂最頂端（騎在別隻上面，且自己頭上沒有其他布魯布）——只有最上面這隻能跳下來！ */
+    public boolean isTopOfStack() {
+        return this.getVehicle() instanceof BlubEntity && !this.isVehicle();
+    }
+
+    /** 找出這座布魯布塔最底層的那隻。 */
+    public BlubEntity stackRoot() {
+        BlubEntity cur = this;
+        int guard = 0;
+        while (cur.getVehicle() instanceof BlubEntity parent && ++guard <= MAX_STACK) {
+            cur = parent;
+        }
+        return cur;
+    }
+
+    /** 找出這座布魯布塔最頂端的那隻。 */
+    public BlubEntity stackTop() {
+        BlubEntity cur = this;
+        int guard = 0;
+        while (cur.getFirstPassenger() instanceof BlubEntity rider && ++guard <= MAX_STACK) {
+            cur = rider;
+        }
+        return cur;
+    }
+
+    /** 計算這座布魯布塔目前總共有幾隻（1..MAX_STACK）。 */
+    public int stackHeight() {
+        BlubEntity cur = stackRoot();
+        int count = 1;
+        while (cur.getFirstPassenger() instanceof BlubEntity rider && count < MAX_STACK + 2) {
+            cur = rider;
+            count++;
+        }
+        return count;
     }
 
     private static Variant determineVariant(ServerLevelAccessor level, BlockPos pos, RandomSource random) {
@@ -238,9 +315,11 @@ public class BlubEntity extends TamableAnimal implements GeoEntity {
         this.goalSelector.addGoal(5, new BreedGoal(this, 1.0));
         this.goalSelector.addGoal(6, new TemptGoal(this, 1.1, BlubEntity::isSoulBlock, false));
         this.goalSelector.addGoal(7, new FollowOwnerGoal(this, 1.0, 6.0f, 2.0f));
-        this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 1.0));
-        this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 6.0f));
-        this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(7, new BlubStackHopOffGoal(this));
+        this.goalSelector.addGoal(8, new BlubStackHopOnGoal(this));
+        this.goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 6.0f));
+        this.goalSelector.addGoal(11, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         this.targetSelector.addGoal(3, new HurtByTargetGoal(this).setAlertOthers());
@@ -268,9 +347,64 @@ public class BlubEntity extends TamableAnimal implements GeoEntity {
         this.playSound(SoundEvents.ITEM_PICKUP, 0.6f, 1.4f);
     }
 
+    private int waveBounceDelay = -1;
+    private int waveTier = 0;
+    private int hornWaveCooldown = 0;
+
+    /** 對範圍內所有疊起來的噗魯怪塔觸發「由下往上依序波浪彈跳發光」彩蛋！ */
+    public static void triggerStackWave(ServerLevel level, net.minecraft.world.phys.Vec3 center, double radius) {
+        List<BlubEntity> roots = level.getEntitiesOfClass(BlubEntity.class,
+                new net.minecraft.world.phys.AABB(center, center).inflate(radius),
+                b -> b.isAlive() && !b.isPassenger() && b.stackHeight() >= 2);
+        for (BlubEntity root : roots) {
+            BlubEntity cur = root;
+            int tier = 0;
+            while (cur != null && tier < MAX_STACK) {
+                cur.waveTier = tier;
+                cur.waveBounceDelay = 1 + tier * 5;
+                cur = cur.getFirstPassenger() instanceof BlubEntity next ? next : null;
+                tier++;
+            }
+        }
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!this.level().isClientSide() && stackCooldown > 0) {
+            stackCooldown--;
+        }
+        if (this.level() instanceof ServerLevel server) {
+            if (hornWaveCooldown > 0) {
+                hornWaveCooldown--;
+            }
+            if (waveBounceDelay > 0 && --waveBounceDelay == 0) {
+                float pitch = 0.95f + waveTier * 0.22f + (isBaby() ? 0.18f : 0.0f);
+                this.triggerAnim("attack", "hop_on");
+                this.playSound(ModSounds.BLUB_JUMP, 0.75f, pitch);
+                this.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.55f, pitch);
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE,
+                        this.getX(), this.getY() + this.getBbHeight() + 0.15, this.getZ(), 0, (waveTier * 5) / 24.0, 0, 0, 1.0);
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.GLOW,
+                        this.getX(), this.getY() + this.getBbHeight() * 0.6, this.getZ(), 8, 0.3, 0.25, 0.3, 0.02);
+            }
+            // 每秒檢查一次：附近有玩家吹山羊角 -> 觸發波浪彈跳；4 隻滿塔 -> 頒發「疊高高！」進度
+            if (!this.isPassenger() && (this.tickCount + this.getId()) % 20 == 0) {
+                int h = stackHeight();
+                if (h >= 2 && hornWaveCooldown <= 0 && !server.getEntitiesOfClass(Player.class,
+                        this.getBoundingBox().inflate(16.0),
+                        p -> p.isUsingItem() && p.getUseItem().is(net.minecraft.world.item.Items.GOAT_HORN)).isEmpty()) {
+                    hornWaveCooldown = 80;
+                    triggerStackWave(server, this.position(), 16.0);
+                }
+                if (h >= MAX_STACK) {
+                    for (net.minecraft.server.level.ServerPlayer sp : server.getEntitiesOfClass(
+                            net.minecraft.server.level.ServerPlayer.class, this.getBoundingBox().inflate(16.0))) {
+                        pryuan05.pysift.progression.StoryTriggers.blubTower(sp);
+                    }
+                }
+            }
+        }
         if (this.level() instanceof ServerLevel && !carried.isEmpty() && this.getOwner() instanceof Player owner
                 && this.distanceToSqr(owner) < 6.25) {
             deliver(owner);
@@ -470,8 +604,123 @@ public class BlubEntity extends TamableAnimal implements GeoEntity {
             } else {
                 baby.setVariant(this.getVariant());
             }
+            pryuan05.pysift.progression.StoryTriggers.nearbyBabyBred(level, this.position(), "blub");
         }
         return baby;
+    }
+
+    /** 只有最上面那隻布魯布會自然蓄力並跳下塔！ */
+    static class BlubStackHopOffGoal extends Goal {
+        private final BlubEntity blub;
+        private int windup;
+
+        BlubStackHopOffGoal(BlubEntity blub) {
+            this.blub = blub;
+        }
+
+        @Override
+        public boolean canUse() {
+            return blub.isTopOfStack() && !blub.isOrderedToSit() && blub.getTarget() == null
+                    && blub.stackCooldown <= 0 && blub.getRandom().nextInt(140) == 0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return blub.isTopOfStack() && windup > 0;
+        }
+
+        @Override
+        public void start() {
+            windup = 7;
+            blub.triggerAnim("attack", "hop_off");
+            blub.playSound(ModSounds.BLUB_JUMP, 0.7f, blub.isBaby() ? 1.35f : 1.0f);
+        }
+
+        @Override
+        public void tick() {
+            if (--windup <= 0 && blub.isTopOfStack()) {
+                double angle = blub.getRandom().nextDouble() * Math.PI * 2.0;
+                blub.stopRiding();
+                blub.setDeltaMovement(Math.cos(angle) * 0.28, 0.44, Math.sin(angle) * 0.28);
+                blub.stackCooldown = 180 + blub.getRandom().nextInt(200);
+            }
+        }
+    }
+
+    /** 地面上自由的布魯布會自然走近其他布魯布（塔高 < 4），蓄力跳到最頂端疊起來！ */
+    static class BlubStackHopOnGoal extends Goal {
+        private final BlubEntity blub;
+        private BlubEntity targetRoot;
+        private int windup;
+        private int timeout;
+
+        BlubStackHopOnGoal(BlubEntity blub) {
+            this.blub = blub;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (blub.isPassenger() || blub.isVehicle() || blub.isOrderedToSit() || blub.getTarget() != null
+                    || blub.stackCooldown > 0 || blub.getRandom().nextInt(90) != 0) {
+                return false;
+            }
+            List<BlubEntity> candidates = blub.level().getEntitiesOfClass(BlubEntity.class,
+                    blub.getBoundingBox().inflate(8.0, 3.0, 8.0),
+                    other -> other != blub && other.isAlive() && !other.isOrderedToSit() && !other.isPassenger()
+                            && other.stackHeight() < MAX_STACK);
+            targetRoot = candidates.stream().min(Comparator.comparingDouble(other -> other.distanceToSqr(blub))).orElse(null);
+            return targetRoot != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return targetRoot != null && targetRoot.isAlive() && !blub.isPassenger() && !blub.isVehicle()
+                    && targetRoot.stackHeight() < MAX_STACK && timeout > 0;
+        }
+
+        @Override
+        public void start() {
+            windup = 0;
+            timeout = 140;
+            blub.getNavigation().moveTo(targetRoot, 1.15);
+        }
+
+        @Override
+        public void stop() {
+            targetRoot = null;
+            windup = 0;
+            blub.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            timeout--;
+            if (targetRoot == null) {
+                return;
+            }
+            blub.getLookControl().setLookAt(targetRoot, 30.0f, 30.0f);
+            if (windup > 0) {
+                blub.getNavigation().stop();
+                if (--windup == 0 && targetRoot.isAlive() && targetRoot.stackHeight() < MAX_STACK) {
+                    BlubEntity top = targetRoot.stackTop();
+                    if (top != blub && !top.isVehicle()) {
+                        blub.startRiding(top, true, false);
+                        blub.playSound(ModSounds.BLUB_LAND, 0.65f, blub.isBaby() ? 1.35f : 1.0f);
+                        blub.stackCooldown = 180 + blub.getRandom().nextInt(200);
+                    }
+                    targetRoot = null;
+                }
+                return;
+            }
+            if (blub.distanceToSqr(targetRoot) < 4.2) {
+                windup = 7;
+                blub.triggerAnim("attack", "hop_on");
+                blub.playSound(ModSounds.BLUB_JUMP, 0.7f, blub.isBaby() ? 1.35f : 1.0f);
+            } else if (blub.getNavigation().isDone()) {
+                blub.getNavigation().moveTo(targetRoot, 1.15);
+            }
+        }
     }
 
     // ---------------------------------------------------------------- GeckoLib
@@ -482,6 +731,9 @@ public class BlubEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>("movement", 4, state -> {
+            if (this.isPassenger()) {   // 疊在別隻布魯布背上：可愛搖晃平衡動畫
+                return state.setAndContinue(RawAnimation.begin().thenLoop("animation.blub.stack_idle"));
+            }
             if (this.isInSittingPose()) {   // 坐下 = 趴著：肚子貼地、前腳往前伸、後腳往後伸，慢慢呼吸
                 return state.setAndContinue(RawAnimation.begin().thenLoop("animation.blub.sit"));
             }
@@ -497,9 +749,11 @@ public class BlubEntity extends TamableAnimal implements GeoEntity {
         controllers.add(new AnimationController<>("mood", 8, state -> this.isSad()
                 ? state.setAndContinue(RawAnimation.begin().thenLoop("animation.blub.sad"))
                 : PlayState.STOP));
-        // 咬：往後一縮、撲上去、身體前端往下一咬（加在 movement 之後，播放時蓋過跑步動畫）
+        // 動作技能：咬、疊疊樂跳上、疊疊樂跳下
         AnimationController<BlubEntity> attack = new AnimationController<>("attack", 2, state -> PlayState.STOP);
         attack.triggerableAnim("bite", RawAnimation.begin().thenPlay("animation.blub.attack"));
+        attack.triggerableAnim("hop_on", RawAnimation.begin().thenPlay("animation.blub.hop_on"));
+        attack.triggerableAnim("hop_off", RawAnimation.begin().thenPlay("animation.blub.hop_off"));
         controllers.add(attack);
     }
 

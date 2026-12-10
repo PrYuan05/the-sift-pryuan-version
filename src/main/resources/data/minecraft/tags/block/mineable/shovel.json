@@ -2,14 +2,7 @@
   "replace": false,
   "values": [
     "pysift:cracked_sandstone",
-    "pysift:wilting_foliage",
     "pysift:amber_sand",
-    "pysift:cobbled_dirt",
-    "pysift:dense_foliage_block",
-    "pysift:forest_floor",
-    "pysift:meadow_grass_block",
-    "pysift:pale_sand",
-    "pysift:rich_dirt",
-    "pysift:olive_capped_forest_floor"
+    "pysift:pale_sand"
   ]
 }

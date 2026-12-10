@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "pysift:block/varied_dark_slate/smooth_varied_dark_slate",
+    "side": "pysift:block/varied_dark_slate/smooth_varied_dark_slate_slab_side"
+  }
+}

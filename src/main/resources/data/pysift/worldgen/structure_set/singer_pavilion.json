@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 70531202,
+    "separation": 9,
+    "spacing": 24
+  },
+  "structures": [
+    {
+      "structure": "pysift:singer_pavilion",
+      "weight": 1
+    }
+  ]
+}

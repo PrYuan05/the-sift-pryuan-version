@@ -74,7 +74,8 @@ public final class CreativeLayout {
         });
         List<List<ItemStack>> ordered = new ArrayList<>(groups.values());
         ordered.sort(Comparator.<List<ItemStack>>comparingInt(g -> section(g.get(0)).ordinal())
-                .thenComparing(g -> g.stream().anyMatch(s -> s.is(IN_WORLDGEN)) ? 0 : 1));   // List.sort 是穩定排序
+                .thenComparing(g -> section(g.get(0)) == Section.COLORED ? 0
+                        : (g.stream().anyMatch(s -> s.is(IN_WORLDGEN)) ? 0 : 1)));   // COLORED 維持原色序排列，不因世界生成而打亂
         List<ItemStack> out = new ArrayList<>(items.size());
         ordered.forEach(out::addAll);
         return out;

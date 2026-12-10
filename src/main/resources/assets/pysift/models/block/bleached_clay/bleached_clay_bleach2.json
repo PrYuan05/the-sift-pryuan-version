@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "pysift:block/bleached_clay/bleached_clay_bleach2"
-  }
-}

@@ -1,0 +1,52 @@
+{
+  "type": "pysift:strata_spire",
+  "tiers": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 4,
+    "max_inclusive": 8
+  },
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 12,
+    "max_inclusive": 18
+  },
+  "cap_steps": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 3
+  },
+  "top": {
+    "id": "pysift:teal_capped_bleached_sand",
+    "properties": {
+      "facing": "up"
+    }
+  },
+  "body": [
+    {
+      "id": "pysift:mint_terracotta"
+    },
+    {
+      "id": "pysift:teal_terracotta"
+    },
+    {
+      "id": "pysift:soul_blue_terracotta"
+    },
+    {
+      "id": "pysift:void_terracotta"
+    },
+    {
+      "id": "pysift:rose_terracotta"
+    },
+    {
+      "id": "pysift:coral_terracotta"
+    }
+  ],
+  "band": {
+    "id": "pysift:bleached_sandstone",
+    "properties": {
+      "bleach": "0"
+    }
+  },
+  "band_every": 3,
+  "sharp_bands": true
+}

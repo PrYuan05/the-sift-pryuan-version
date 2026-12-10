@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "pysift:block/soulite_block/soulite_block"
+    }
+  }
+}

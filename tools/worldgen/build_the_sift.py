@@ -30,6 +30,8 @@ GROVE_TOP = state("grove_capped_crimson_strata", facing="up")         # user cho
 GROVE_UNDER = state("abyssal_strata", depth=0)
 DUNE_SAND, DUNE_ACCENT = state("amber_sand"), state("pale_sand")          # ~70 / 30 by surface noise
 DUNE_STONE, DUNE_DEEP = state("bleached_sandstone", bleach=0), state("cracked_sandstone", crack=0)
+BADLANDS_TOP = state("teal_capped_bleached_sand", facing="up")
+BADLANDS_SAND, BADLANDS_SAND_ALT = state("bleached_sandstone", bleach=0), state("bleached_sandstone", bleach=1)
 
 # start from a clean slate so removed biomes / features leave no orphan JSON behind.
 # This also removes the landmark features written by tools/worldgen/build_landmarks.py: run that one after this script.
@@ -145,7 +147,7 @@ def provider(block, **props):
 
 
 # 青色地面：柔和青碧草只長在這些方塊上，其他柔和草不長在這些方塊上（使用者：草的顏色要符合地板）
-TEAL_FLOORS = ["pysift:capped_crimson_strata", "pysift:abyssal_strata", "pysift:silted_strata"]
+TEAL_FLOORS = ["pysift:capped_crimson_strata", "pysift:abyssal_strata", "pysift:silted_strata", "pysift:teal_capped_bleached_sand"]
 SOFT_GRASS = {"soft_crimson_short_grass", "soft_crimson_tall_grass", "soft_violet_short_grass", "soft_violet_tall_grass",
               "soft_dune_short_grass", "soft_dune_tall_grass"}
 
@@ -361,6 +363,19 @@ VEGETATION = {
                      patch("patch_caldera_puff_grass", "puff_grass", 1, (3, 6), half="lower"),
                      patch("patch_caldera_glowcap", "gloomcap", 1, (2, 5)),
                      cliff_vines("cliff_vines_soul_caldera", tries=24, min_len=2, max_len=4, glow_chance=0.3, count=3)],
+    # Prism Badlands: teal-capped bleached sandstone terraces over 6-colour terracotta bands
+    "prism_badlands": [patch("patch_badlands_teal_grass", "soft_teal_short_grass", 10, (20, 36), floor_in=TEAL_FLOORS),
+                       patch("patch_badlands_tall_teal_grass", "soft_teal_tall_grass", 4, (8, 16), floor_in=TEAL_FLOORS, half="lower"),
+                       patch("patch_badlands_mint_grass", "rift_mint_short_grass", 5, (12, 24), floor_in=TEAL_FLOORS),
+                       patch("patch_badlands_tall_mint_grass", "rift_mint_tall_grass", 2, (6, 12), floor_in=TEAL_FLOORS, half="lower"),
+                       patch("patch_badlands_blue_fern", "blue_curled_fern", 4, (8, 16)),
+                       patch("patch_badlands_olive_stalk", "olive_forked_stalk", 2, (4, 10)),
+                       patch("patch_badlands_yellow_agave", "yellow_agave", 3, (4, 8)),
+                       patch("patch_badlands_yellow_flowers", "clustered_yellow_flowers", 2, (4, 8)),
+                       patch("patch_badlands_carapace_flower", "carapace_flower", 2, (4, 8)),
+                       patch("patch_badlands_puff_grass", "puff_grass", 2, (4, 10), half="lower"),
+                       patch("patch_badlands_bone_spire", "bone_spire", 2, (2, 5)),
+                       cliff_vines("cliff_vines_prism_badlands", tries=32, min_len=2, max_len=6, glow_chance=0.10, count=5)],
 }
 
 # ---- strata mesas (pysift:strata_spire, StrataSpireFeature.java) ----
@@ -387,6 +402,12 @@ SPIRES = {   # biome: big round flat-topped mesas (user: large radius, flat walk
                         top=state("amber_sand"), body=[state("bleached_sandstone", bleach=0)],
                         band=state("cracked_sandstone", crack=0), band_every=3,
                         frequency={"type": "minecraft:rarity_filter", "chance": 12}),
+    "prism_badlands": dict(tiers=(4, 8), radius=(12, 18), cap=(2, 3),                              # layered badlands mesas
+                           top=BADLANDS_TOP,
+                           body=[state("mint_terracotta"), state("teal_terracotta"), state("soul_blue_terracotta"),
+                                 state("void_terracotta"), state("rose_terracotta"), state("coral_terracotta")],
+                           band=BADLANDS_SAND, band_every=3, sharp_bands=True,
+                           frequency={"type": "minecraft:rarity_filter", "chance": 7}),
 }
 
 
@@ -398,6 +419,8 @@ def spire(biome_name, c):
                "body": [as_provider(b) for b in c["body"]]}
     if "band" in c:
         feature.update(band=as_provider(c["band"]), band_every=c["band_every"])
+    if c.get("sharp_bands"):
+        feature["sharp_bands"] = True
     wj(D / f"worldgen/feature/{name}.json", feature)
     wj(D / f"worldgen/placed_feature/{name}.json", {"feature": f"pysift:{name}", "placement": [
         # origin at the chunk centre (not in_square): mesas reach 23 blocks out, the most a feature may write
@@ -456,6 +479,9 @@ PONDS_PER_BIOME = {   # biome: (barrier block, one pond per this many chunks on 
     "violet_slate_abyss": (VIOLET_UNDER, 2, []),
     "crimson_strata_canyon": (CRIMSON_UNDER, 2, ["ember_stone", "capped_crimson_strata"]),
     "amber_dunes": (DUNE_STONE, 3, ["bleached_sandstone", "cracked_sandstone"]),   # fewest: oases
+    "prism_badlands": (BADLANDS_SAND, 3, ["bleached_sandstone", "teal_capped_bleached_sand",
+                                          "mint_terracotta", "teal_terracotta", "soul_blue_terracotta",
+                                          "void_terracotta", "rose_terracotta", "coral_terracotta"]),
 }
 
 
@@ -572,7 +598,7 @@ SOUL_GEODE = soul_geode("soul_geode")
 # sinkholes (v2.1.0, SinkholeFeature): holes in the surface that open on the underground layers; the surface is no longer
 # sealed off from the caves (bury_caves keeps natural cave mouths away from the ground, these are the planned entrances)
 SINKHOLE_RARITY = 14      # about one chunk in 14 tries (the feature itself refuses water, steep ground and bad spots)
-SINKHOLE_BIOMES = {"willow_grove", "violet_slate_abyss", "crimson_strata_canyon", "amber_dunes", "lullaby_hills"}   # not the volcano
+SINKHOLE_BIOMES = {"willow_grove", "violet_slate_abyss", "crimson_strata_canyon", "amber_dunes", "lullaby_hills", "prism_badlands"}   # not the volcano
 wj(D / "worldgen/feature/sinkhole.json", {"type": "pysift:sinkhole"})
 wj(D / "worldgen/placed_feature/sinkhole.json", {"feature": "pysift:sinkhole", "placement": [
     {"type": "minecraft:rarity_filter", "chance": SINKHOLE_RARITY}, {"type": "minecraft:in_square"},
@@ -589,6 +615,7 @@ AMBIENT = {"crimson_strata_canyon": ("minecraft:crimson_spore", 0.012),
            "violet_slate_abyss": ("pysift:soul_wisp", 0.0008),    # user: fewer soul wisps (0.002 before v2.1.0)
            "willow_grove": ("minecraft:spore_blossom_air", 0.012),
            "amber_dunes": ("minecraft:white_ash", 0.015),
+           "prism_badlands": ("minecraft:white_ash", 0.010),
            "lullaby_hills": ("minecraft:crimson_spore", 0.008),
            "soul_caldera": ("pysift:soul_wisp", 0.0015)}
 
@@ -893,12 +920,13 @@ ORE_FEATURES["withered_hollows"] = ["pysift:patina_ore_caldera"]
 def audio(name):
     """背景音樂與環境音：模組自己的音效 ID（ModSounds），實際聲音在 sounds.json（tools/worldgen/build_sift_audio.py）。
     地底各層的環境音是自己合成的（tools/audio/build_sounds.py）。"""
+    sname = "amber_dunes" if name == "prism_badlands" else name
     return {
         "minecraft:audio/ambient_sounds": {
-            "loop": f"pysift:ambient.the_sift.{name}.loop",
-            "mood": {"sound": f"pysift:ambient.the_sift.{name}.mood", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0},
-            "additions": {"sound": f"pysift:ambient.the_sift.{name}.additions", "tick_chance": 0.0111}},
-        "minecraft:audio/background_music": {"default": {"sound": f"pysift:music.the_sift.{name}", "min_delay": 12000, "max_delay": 24000}},
+            "loop": f"pysift:ambient.the_sift.{sname}.loop",
+            "mood": {"sound": f"pysift:ambient.the_sift.{sname}.mood", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0},
+            "additions": {"sound": f"pysift:ambient.the_sift.{sname}.additions", "tick_chance": 0.0111}},
+        "minecraft:audio/background_music": {"default": {"sound": f"pysift:music.the_sift.{sname}", "min_delay": 12000, "max_delay": 24000}},
     }
 
 
@@ -963,6 +991,9 @@ biome("soul_caldera", 2.0, 0.0, False, "#1e1a2a", "#2a2440", "#5fd8e8",
 biome("amber_dunes", 2.0, 0.0, False, "#c98a5a", "#a8704a", "#6fb0c0",
       spawns(monster=[("scavenger", 30, 1, 2), ("hurler", 20, 1, 1), ("wobble", 25, 1, 2), ("trapper", 10, 1, 1)],
              creature=[("lootkin", 8, 1, 1), ("blub", 25, 2, 4), ("nuzzle", 8, 1, 2), ("slabber", 6, 1, 2)]))
+biome("prism_badlands", 1.4, 0.0, False, "#6ec8bc", "#a8d8d0", "#5fd0c4",
+      spawns(monster=[("dartback", 26, 1, 2), ("fusefly", 22, 1, 2), ("wobble", 20, 1, 2), ("hurler", 12, 1, 1)],
+             creature=[("blub", 28, 2, 4), ("nuzzle", 12, 1, 2), ("pollinator", 14, 1, 2), ("lootkin", 8, 1, 1)]))
 
 # ---- material (surface) rule ----
 ON_FLOOR, NOT_UNDERWATER = "minecraft:on_floor", "minecraft:not_underwater"
@@ -1229,6 +1260,51 @@ CAVE_RULES = {
                           cond(WITHIN(2), mix(0.3, ROSE, SLATE)), cond(CEILING, mix(0.3, ROSE, SLATE))),
     "deep": seq(cond(ON_FLOOR, DEEP_FLOORS), cond(WITHIN(2), mix(0.3, SLATE, VIOLET)), cond(CEILING, DEEP_CEILING)),
 }
+# Prism Badlands (Overworld Badlands-style crisp uniform horizontal colour bands + zoned sandy/teal surface)
+def _badlands_stack():
+    # Each horizontal Y-band is 100% uniform single-colour terracotta interleaved with generous bleached_sandstone strata
+    pattern = [
+        (3, block(BADLANDS_SAND)),
+        (2, block(state("mint_terracotta"))),
+        (3, block(BADLANDS_SAND)),
+        (2, block(state("teal_terracotta"))),
+        (2, block(BADLANDS_SAND)),
+        (2, block(state("soul_blue_terracotta"))),
+        (2, block(state("void_terracotta"))),
+        (3, block(BADLANDS_SAND)),
+        (2, block(state("rose_terracotta"))),
+        (2, block(state("coral_terracotta"))),
+    ]
+    slices = []
+    y = 46
+    idx = 0
+    while y < 168:
+        thick, rule = pattern[idx % len(pattern)]
+        slices.append((y, rule))
+        y += thick
+        idx += 1
+    rules = [cond({"type": "minecraft:y_above", "anchor": {"absolute": yy}, "surface_depth_multiplier": 0, "add_stone_depth": False}, r)
+             for yy, r in reversed(slices)]
+    rules.append(block(BADLANDS_SAND))
+    return seq(*rules)
+
+PRISM_BANDS = _badlands_stack()
+PRISM_BADLANDS_RULE = seq(
+    # Smoothly zoned surface (using low-frequency minecraft:surface noise, no random dither confetti):
+    #   high noise (> 0.26) -> pale_sand dune zones
+    #   mid-high noise (0.04..0.26) -> exposed bleached_sandstone shelves
+    #   majority (< 0.04) -> teal_capped_bleached_sand terraces
+    cond(ON_FLOOR, seq(
+        cond(NOISE(0.26), block(DUNE_ACCENT)),
+        cond(NOISE(0.04), block(BADLANDS_SAND)),
+        block(BADLANDS_TOP),
+    )),
+    # Natural bleached sandstone subsoil directly under the surface zones
+    cond(WITHIN(2), block(BADLANDS_SAND)),
+    # Crisp uniform horizontal terracotta + bleached sandstone strata below
+    cond(WITHIN(32), PRISM_BANDS),
+)
+
 wj(D / "worldgen/material_rule/the_sift.json", seq(
     "minecraft:bedrock_floor",
     # underground layers: CAVE_RULES (below). Floors and ceilings only; walls stay void stone.
@@ -1245,6 +1321,8 @@ wj(D / "worldgen/material_rule/the_sift.json", seq(
         in_biome("willow_grove", seq(path(GROVE_PATH), cond(ON_FLOOR, block(GROVE_TOP)), cond(WITHIN(6), block(GROVE_UNDER)))),
         in_biome("lullaby_hills", LULLABY_RULE),
         in_biome("soul_caldera", SOUL_RULE),
+        # prism badlands: teal-capped bleached sandstone surface over 6-colour SiftColors terracotta strata
+        in_biome("prism_badlands", PRISM_BADLANDS_RULE),
         # amber dunes: amber sand with pale sand patches, then sandstone
         in_biome("amber_dunes", seq(
             SOUL_EDGE,
@@ -1252,10 +1330,11 @@ wj(D / "worldgen/material_rule/the_sift.json", seq(
             cond(WITHIN(6), block(DUNE_STONE)),
             cond(WITHIN(9), block(DUNE_DEEP)))),
     )),
-    # steep canyon walls partly lie below the preliminary surface, where the rules above never run and the base void
-    # stone showed through in black patches: any stone left in the canyon above Y58 is ember stone
+    # steep canyon & badlands mesa walls partly lie below the preliminary surface: fill exposed cliffs above Y54
     cond({"type": "minecraft:y_above", "anchor": {"absolute": 58}, "surface_depth_multiplier": 0, "add_stone_depth": False},
          in_biome("crimson_strata_canyon", block(state("ember_stone", heat=0)))),
+    cond({"type": "minecraft:y_above", "anchor": {"absolute": 54}, "surface_depth_multiplier": 0, "add_stone_depth": False},
+         in_biome("prism_badlands", PRISM_BANDS)),
 ))
 
 # ---- noise settings: vanilla overworld router, with our own terrain shape ----
@@ -1673,8 +1752,9 @@ wj(D / "dimension/the_sift.json", {
         "type": "minecraft:noise",
         "biome_source": {"type": "minecraft:multi_noise", "biomes": [
             point("violet_slate_abyss", [-1.0, -0.3], FULL),             # cold
-            point("willow_grove", [-0.3, SOUL_HEAT], FULL, NOT_LULLABY),          # mild
-            point("willow_grove", [SOUL_HEAT, 0.4], FULL, [-SOUL_WEIRDNESS, LULLABY_WEIRDNESS]),   # mild, not the caldera
+            point("willow_grove", [-0.3, SOUL_HEAT], [-0.3, 1.0], NOT_LULLABY),          # mild, wet/normal
+            point("willow_grove", [SOUL_HEAT, 0.4], [-0.3, 1.0], [-SOUL_WEIRDNESS, LULLABY_WEIRDNESS]),   # mild, not the caldera
+            point("prism_badlands", [-0.3, 0.2], [-1.0, -0.3], NOT_LULLABY),             # mild & dry: colour-banded badlands
             point("crimson_strata_canyon", [0.4, 1.0], [-0.3, 1.0], NOT_EXTREME),    # hot, not dry
             point("amber_dunes", [0.2, 1.0], [-1.0, -0.3], NOT_EXTREME),             # hot and dry
             point("soul_caldera", [SOUL_HEAT, 1.0], FULL, [-1.0, -SOUL_WEIRDNESS]),       # hot + low weirdness: soul volcano plateau

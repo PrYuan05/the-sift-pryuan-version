@@ -39,13 +39,6 @@ public class SlabberRenderer extends PysiftUniversalGeoRenderer<SlabberEntity> {
         withRenderLayer(new FlowerLayer(context, this));
     }
 
-    /** GeckoLib 只套用屬性縮放（renderState.scale），不含幼年縮放，所以這裡手動縮小幼年個體。 */
-    @Override
-    public void scaleModelForRender(RenderPassInfo<EntityRenderState> renderPass, float widthScale, float heightScale) {
-        float age = renderPass.renderState() instanceof LivingEntityRenderState living && living.isBaby ? 0.55f : 1.0f;
-        super.scaleModelForRender(renderPass, widthScale * age, heightScale * age);
-    }
-
     @Override
     public void adjustModelBonesForRender(RenderPassInfo<EntityRenderState> renderPass, BoneSnapshots snapshots) {
         super.adjustModelBonesForRender(renderPass, snapshots);
