@@ -11,7 +11,9 @@
   <img src="https://img.shields.io/badge/Bosses-3_Multi--Phase-D9536E?style=for-the-badge" alt="3 Bosses" />
 </p>
 
-<h3 align="center">🌌 A fan-made dimension of layered strata, soul willows, and glowing spirit liquid — inspired by <em>Minecraft Dungeons 2</em>.</h3>
+<p align="center">
+  <strong>🌌 A fan-made dimension of layered strata, soul willows, and glowing spirit liquid — inspired by <em>Minecraft Dungeons 2</em>.</strong>
+</p>
 
 <p align="center">
   <em>Step through the Ancient City's singing portal into an eternal mint-dusk world of 10 biomes, 33+ animated creatures, 25-color climate-adapted Nuzzles, 10 Sift enchantments, and Soulite gear beyond netherite.</em><br/>

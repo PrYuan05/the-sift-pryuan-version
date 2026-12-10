@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "pysift:block/cracked_void_obsidian_tile_slab/cracked_void_obsidian_tile_slab"
+    },
+    "type=double": {
+      "model": "pysift:block/cracked_void_obsidian_tiles/cracked_void_obsidian_tiles"
+    },
+    "type=top": {
+      "model": "pysift:block/cracked_void_obsidian_tile_slab/cracked_void_obsidian_tile_slab_top"
+    }
+  }
+}

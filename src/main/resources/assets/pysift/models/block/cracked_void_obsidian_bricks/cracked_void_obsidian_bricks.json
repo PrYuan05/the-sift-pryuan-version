@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "pysift:block/void_obsidian/cracked_void_obsidian_bricks"
+  }
+}

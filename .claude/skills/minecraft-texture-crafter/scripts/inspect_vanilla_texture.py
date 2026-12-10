@@ -37,6 +37,7 @@ import argparse
 import colorsys
 import io
 import math
+import os
 import sys
 import zipfile
 from collections import Counter
@@ -57,8 +58,11 @@ def find_project_root() -> Path:
 
 
 def find_vanilla_client_jar(root: Path) -> Path | None:
-    """Locate the Minecraft 26.3 client JAR in workspace Loom cache or global Gradle cache."""
+    """Locate the Minecraft 26.3 client JAR: $MC_CLIENT_JAR first, then the workspace Loom cache, then the global Gradle cache."""
     candidates: list[Path] = []
+    env_jar = os.environ.get("MC_CLIENT_JAR")
+    if env_jar:
+        candidates.append(Path(env_jar).expanduser())
     local_maven = root / ".gradle" / "loom-cache" / "minecraftMaven" / "net" / "minecraft"
     if local_maven.exists():
         candidates.extend(sorted(local_maven.glob("minecraft-clientOnly-*/26.3/minecraft-clientOnly-*-26.3.jar")))

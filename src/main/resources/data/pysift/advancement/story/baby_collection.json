@@ -1,0 +1,35 @@
+{
+  "parent": "pysift:story/warm_nuzzle",
+  "criteria": {
+    "nuzzle": {
+      "trigger": "minecraft:impossible"
+    },
+    "slabber": {
+      "trigger": "minecraft:impossible"
+    },
+    "echo_golem": {
+      "trigger": "minecraft:impossible"
+    },
+    "lootkin": {
+      "trigger": "minecraft:impossible"
+    },
+    "blub": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "pysift:soul_crystal_block"
+    },
+    "title": {
+      "translate": "advancements.pysift.story.baby_collection.title"
+    },
+    "description": {
+      "translate": "advancements.pysift.story.baby_collection.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

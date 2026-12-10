@@ -43,7 +43,9 @@ sandstone_ids = re.findall(r'block\("([a-z0-9_]+)",', (_blk / "block/SandstoneFa
 sandstone_ids += re.findall(r'block\("([a-z0-9_]+)",', (_blk / "block/VoidStoneFamily.java").read_text(encoding="utf-8"))     if (_blk / "block/VoidStoneFamily.java").exists() else []
 # soulshale family (SoulshaleFamily.java, tools/worldgen/build_soulshale_family.py): vanilla deepslate forms
 sandstone_ids += re.findall(r'block\("([a-z0-9_]+)",', (_blk / "block/SoulshaleFamily.java").read_text(encoding="utf-8"))     if (_blk / "block/SoulshaleFamily.java").exists() else []
+sandstone_ids += re.findall(r'block\("([a-z0-9_]+)",', (_blk / "block/VariedDarkSlateFamily.java").read_text(encoding="utf-8"))     if (_blk / "block/VariedDarkSlateFamily.java").exists() else []
 sandstone_ids += re.findall(r'block\("([a-z0-9_]+)",', (_blk / "block/StoneFamilies.java").read_text(encoding="utf-8"))     if (_blk / "block/StoneFamilies.java").exists() else []
+sandstone_ids += re.findall(r'block\("([a-z0-9_]+)",', (_blk / "block/VoidObsidianFamily.java").read_text(encoding="utf-8"))     if (_blk / "block/VoidObsidianFamily.java").exists() else []
 veg_ids += sandstone_ids
 # other single blocks registered outside ModBlocks.DEFS / ModVegetation (vanilla-style resources)
 for _extra in ("block/SoulCrystal.java", "block/ModBlocks.java", "block/RitualBlocks.java"):
@@ -62,7 +64,16 @@ for _prog in sorted((_blk / "progression").glob("*.java")):
 _colors = _blk / "block/SiftColors.java"
 if _colors.exists():
     _src = _colors.read_text(encoding="utf-8")
-    veg_ids += [f"{c}_{k}" for c in re.findall(r'[A-Z_]+\("([a-z_]+)", 0x', _src) for k in re.findall(r'block(?:Only)?\(c, "([a-z_]+)"', _src)]
+    _color_ids = re.findall(r'[A-Z_]+\("([a-z_]+)", 0x', _src)
+    veg_ids += [f"{c}_{k}" for c in _color_ids for k in re.findall(r'block(?:Only)?\(c, "([a-z_]+)"', _src)]
+    # decorative blocks (block/SiftDecorBlocks.java, resources from tools/models/build_decor_resources.py)
+    _decor = _blk / "block/SiftDecorBlocks.java"
+    if _decor.exists():
+        _dsrc = _decor.read_text(encoding="utf-8")
+        veg_ids += re.findall(r'registerBlock\("([a-z0-9_]+)"', _dsrc)
+        _vanilla_colors = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+                           "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"]
+        veg_ids += [f"{c}_sift_lantern" for c in _color_ids + _vanilla_colors]
 # soul power blocks (soulpower/SoulPower.java, resources from tools/progression/build_soul_power.py)
 _power = _blk / "soulpower/SoulPower.java"
 if _power.exists():

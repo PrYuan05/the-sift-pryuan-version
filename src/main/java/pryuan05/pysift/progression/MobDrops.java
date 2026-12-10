@@ -272,6 +272,10 @@ public final class MobDrops {
                         0, note / 24.0, 0, 0, 1.0);
                 int singers = pryuan05.pysift.entity.mob.SingerEntity.resonate(server, player, note,
                         SiftEnchantments.level(server, stack, SiftEnchantments.HARMONY));
+                pryuan05.pysift.entity.mob.BlubEntity.triggerStackWave(server, player.position(), 16.0);
+                if (singers >= 3 && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    StoryTriggers.miniChoir(sp);
+                }
                 stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND
                         ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
                 player.sendOverlayMessage(singers > 0

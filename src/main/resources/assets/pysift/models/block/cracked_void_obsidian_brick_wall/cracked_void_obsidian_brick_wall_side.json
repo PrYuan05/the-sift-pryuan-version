@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_wall_side",
+  "textures": {
+    "wall": "pysift:block/void_obsidian/cracked_void_obsidian_bricks"
+  }
+}

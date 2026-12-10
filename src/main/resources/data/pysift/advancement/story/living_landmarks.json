@@ -1,0 +1,62 @@
+{
+  "parent": "pysift:progression/root",
+  "criteria": {
+    "blub_hot_spring": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pysift:blub_hot_spring"
+            }
+          }
+        }
+      }
+    },
+    "singer_pavilion": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pysift:singer_pavilion"
+            }
+          }
+        }
+      }
+    },
+    "lootkin_burrow": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pysift:lootkin_burrow"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "pysift:echo_brazier"
+    },
+    "title": {
+      "translate": "advancements.pysift.story.living_landmarks.title"
+    },
+    "description": {
+      "translate": "advancements.pysift.story.living_landmarks.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

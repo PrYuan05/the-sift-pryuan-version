@@ -78,6 +78,13 @@ public class EchoGolemEntity extends PysiftGeoEntity {
     private int deliverTimer = DELIVER_INTERVAL;
     /** 頭頂有沒有靈魂晶塊（同步到客戶端，沒有時模型隱藏 crystal 骨骼）。 */
     private static final EntityDataAccessor<Boolean> DATA_CRYSTAL = SynchedEntityData.defineId(EchoGolemEntity.class, EntityDataSerializers.BOOLEAN);
+    /** 是否為幼年迴音傀儡（獨立幼年造型與碰撞箱，約 20 分鐘長大，餵食靈魂晶塊可加速成長）。 */
+    private static final EntityDataAccessor<Boolean> DATA_BABY = SynchedEntityData.defineId(EchoGolemEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final int BABY_GROW_TICKS = 24000;
+    private static final int BREED_COOLDOWN_TICKS = 6000;
+    private int babyAge;
+    private int inLove;
+    private int breedCooldown;
     private static final int CRYSTAL_REGROW = 3600;
     private static final double GIFT_RANGE = 16.0;
     private int crystalTimer;
@@ -112,9 +119,11 @@ public class EchoGolemEntity extends PysiftGeoEntity {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(0, new PlaceJukeboxGoal());
-        this.goalSelector.addGoal(1, new GroundSlamGoal(this, "slam", 12, 20, 60, 2.5, 3.0, 8.0f, 0.5, e -> false));
+        this.goalSelector.addGoal(1, new GroundSlamGoal(this, "slam", 12, 20, 60, 2.5, 3.0, 8.0f, 0.5, e -> isBaby()));
         this.goalSelector.addGoal(1, new EchoPulseGoal(this, "pulse", 12, 22, 100, 3.5, 12.0, 5.0f, 60, 1));
+        this.goalSelector.addGoal(2, new EchoGolemBreedGoal());
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true));
+        this.goalSelector.addGoal(3, new FollowAdultEchoGolemGoal());
         this.goalSelector.addGoal(3, new FollowContractOwnerGoal());
         this.goalSelector.addGoal(4, new CollectCrystalGoal());
         this.goalSelector.addGoal(5, new GiveCrystalToSingerGoal());
@@ -146,7 +155,32 @@ public class EchoGolemEntity extends PysiftGeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CRYSTAL, true);
+        builder.define(DATA_BABY, false);
         builder.define(DATA_RITUAL_PHASE, PHASE_NONE);
+    }
+
+    @Override
+    public boolean isBaby() {
+        return this.entityData.get(DATA_BABY);
+    }
+
+    @Override
+    public void setBaby(boolean baby) {
+        this.entityData.set(DATA_BABY, baby);
+        this.babyAge = baby ? -BABY_GROW_TICKS : 0;
+        this.refreshDimensions();
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        if (DATA_BABY.equals(key)) {
+            this.refreshDimensions();
+        }
+        super.onSyncedDataUpdated(key);
+    }
+
+    public boolean canBreedNow() {
+        return !isBaby() && !isRitualWorker() && inLove > 0 && breedCooldown <= 0;
     }
 
     // ---------------------------------------------------------------- ritual worker
@@ -184,11 +218,13 @@ public class EchoGolemEntity extends PysiftGeoEntity {
         setRitualPhase(PHASE_EMERGE, EMERGE_TICKS);
     }
 
-    /** 歌者等太久時抱在懷裡的小傀儡：縮小、不受傷、不做事；被放下就沉回地底。 */
+    /** 歌者等太久時抱在懷裡的小傀儡：使用專屬幼體模型並調整至剛好可懷抱的尺寸、不受傷、不做事；被放下就沉回地底。 */
     public void becomeToy() {
+        this.setBaby(true);
         var scale = this.getAttribute(Attributes.SCALE);
         if (scale != null) {
-            scale.setBaseValue(0.4);
+            // echo_golem_baby.geo.json 本身高度約為成體的 0.58 倍，乘上 0.72 後總高度約 0.42 倍成體，剛好吻合歌者雙手懷抱曲線
+            scale.setBaseValue(0.72);
         }
         this.setPersistenceRequired();
         setRitualPhase(PHASE_TOY, 0);
@@ -323,7 +359,30 @@ public class EchoGolemEntity extends PysiftGeoEntity {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND && hasCrystal()) {   // 取下頭頂的靈魂晶塊
+        if (stack.is(SoulCrystal.SOUL_CRYSTAL_BLOCK_ITEM) && !isRitualWorker()) {
+            if (isBaby()) {
+                stack.consume(1, player);
+                if (this.level() instanceof ServerLevel level) {
+                    babyAge = Math.min(0, babyAge + BABY_GROW_TICKS / 10);
+                    if (babyAge >= 0) {
+                        setBaby(false);
+                    }
+                    this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.5f);
+                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + this.getBbHeight() * 0.7, this.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+                }
+                return InteractionResult.SUCCESS;
+            }
+            if (breedCooldown <= 0 && inLove <= 0) {
+                stack.consume(1, player);
+                if (this.level() instanceof ServerLevel level) {
+                    inLove = 600;
+                    this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.1f, 1.2f);
+                    level.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + this.getBbHeight() * 0.75, this.getZ(), 7, 0.4, 0.4, 0.4, 0.02);
+                }
+                return InteractionResult.SUCCESS;
+            }
+        }
+        if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND && hasCrystal() && !isBaby()) {   // 取下頭頂的靈魂晶塊
             if (this.level() instanceof ServerLevel level) {
                 setCrystal(false);
                 if (!player.getInventory().add(new ItemStack(SoulCrystal.SOUL_CRYSTAL_BLOCK_ITEM))) {
@@ -356,6 +415,37 @@ public class EchoGolemEntity extends PysiftGeoEntity {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (breedCooldown > 0) {
+            breedCooldown--;
+        }
+        if (inLove > 0) {
+            inLove--;
+            if (inLove % 15 == 0) {
+                level.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + this.getBbHeight() * 0.8, this.getZ(), 1, 0.35, 0.25, 0.35, 0.01);
+            }
+        }
+        if (isBaby() && !isRitualWorker()) {
+            if (++babyAge >= 0) {
+                setBaby(false);
+                this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.0f);
+                level.sendParticles(ParticleTypes.GLOW, this.getX(), this.getY() + 0.8, this.getZ(), 16, 0.4, 0.5, 0.4, 0.03);
+            }
+        } else if (!isBaby() && !isRitualWorker() && hasCrystal() && (this.tickCount + this.getId()) % 180 == 0) {
+            // 成年迴音傀儡靠近小迴音傀儡時，頭頂水晶輕輕共鳴冒出靈魂火花並溫柔加速幼體成長！
+            List<EchoGolemEntity> babies = level.getEntitiesOfClass(EchoGolemEntity.class,
+                    this.getBoundingBox().inflate(4.0), b -> b.isAlive() && b.isBaby() && !b.isRitualWorker());
+            if (!babies.isEmpty()) {
+                EchoGolemEntity baby = babies.get(0);
+                this.getLookControl().setLookAt(baby, 30.0f, 30.0f);
+                this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.55f);
+                double mx = (this.getX() + baby.getX()) * 0.5;
+                double my = (this.getY() + this.getBbHeight() + baby.getY() + baby.getBbHeight()) * 0.5;
+                double mz = (this.getZ() + baby.getZ()) * 0.5;
+                level.sendParticles(ParticleTypes.SCULK_SOUL, mx, my, mz, 6, 0.25, 0.2, 0.25, 0.015);
+                level.sendParticles(ParticleTypes.GLOW, baby.getX(), baby.getY() + baby.getBbHeight(), baby.getZ(), 6, 0.2, 0.2, 0.2, 0.02);
+                baby.babyAge = Math.min(-1, baby.babyAge + 120);
+            }
+        }
         if (!hasCrystal() && ++crystalTimer >= (storedCrystals > 0 ? REFILL_TICKS : CRYSTAL_REGROW)) {   // 從存量補上，或重新凝結
             if (storedCrystals > 0) {
                 storedCrystals--;
@@ -412,6 +502,10 @@ public class EchoGolemEntity extends PysiftGeoEntity {
         output.putInt("Souls", souls);
         output.putBoolean("HasCrystal", hasCrystal());
         output.putInt("CrystalTimer", crystalTimer);
+        output.putBoolean("IsBaby", isBaby());
+        output.putInt("BabyAge", babyAge);
+        output.putInt("InLove", inLove);
+        output.putInt("BreedCooldown", breedCooldown);
         output.putInt("StoredCrystals", storedCrystals);
     }
 
@@ -423,6 +517,14 @@ public class EchoGolemEntity extends PysiftGeoEntity {
         this.entityData.set(DATA_CRYSTAL, input.getBooleanOr("HasCrystal", true));
         crystalTimer = input.getIntOr("CrystalTimer", 0);
         storedCrystals = input.getIntOr("StoredCrystals", 0);
+        boolean baby = input.getBooleanOr("IsBaby", false);
+        this.entityData.set(DATA_BABY, baby);
+        babyAge = input.getIntOr("BabyAge", baby ? -BABY_GROW_TICKS : 0);
+        inLove = input.getIntOr("InLove", 0);
+        breedCooldown = input.getIntOr("BreedCooldown", 0);
+        if (baby) {
+            this.refreshDimensions();
+        }
         if (input.getBooleanOr("RitualToy", false)) {
             setRitualPhase(PHASE_TOY, 0);
         }
@@ -789,6 +891,119 @@ public class EchoGolemEntity extends PysiftGeoEntity {
         @Override
         public void stop() {
             owner = null;
+            getNavigation().stop();
+        }
+    }
+
+    /** 兩隻進入共鳴（餵食靈魂晶塊）的成年迴音傀儡會走向彼此，凝聚出一隻專屬幼年造型的小迴音傀儡。 */
+    private class EchoGolemBreedGoal extends Goal {
+        private EchoGolemEntity partner;
+        private int loveTime;
+
+        EchoGolemBreedGoal() {
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!canBreedNow()) {
+                return false;
+            }
+            List<EchoGolemEntity> nearby = level().getEntitiesOfClass(EchoGolemEntity.class,
+                    getBoundingBox().inflate(10.0), e -> e != EchoGolemEntity.this && e.canBreedNow());
+            if (nearby.isEmpty()) {
+                return false;
+            }
+            partner = nearby.stream().min(java.util.Comparator.comparingDouble(EchoGolemEntity.this::distanceToSqr)).orElse(null);
+            return partner != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return partner != null && partner.isAlive() && canBreedNow() && partner.canBreedNow() && loveTime < 80;
+        }
+
+        @Override
+        public void start() {
+            loveTime = 0;
+        }
+
+        @Override
+        public void tick() {
+            getLookControl().setLookAt(partner, 15.0f, getMaxHeadXRot());
+            getNavigation().moveTo(partner, 1.0);
+            loveTime++;
+            if (loveTime >= 50 && distanceToSqr(partner) < 9.0 && level() instanceof ServerLevel server) {
+                EchoGolemEntity baby = ModEntities.ECHO_GOLEM.create(server, EntitySpawnReason.BREEDING);
+                if (baby != null) {
+                    baby.setBaby(true);
+                    baby.snapTo((getX() + partner.getX()) * 0.5, getY(), (getZ() + partner.getZ()) * 0.5, random.nextFloat() * 360.0f, 0.0f);
+                    server.addFreshEntity(baby);
+                    playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.4f);
+                    server.sendParticles(ParticleTypes.HEART, baby.getX(), baby.getY() + 0.8, baby.getZ(), 10, 0.4, 0.4, 0.4, 0.02);
+                    server.sendParticles(ParticleTypes.SCULK_SOUL, baby.getX(), baby.getY() + 0.8, baby.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+                    pryuan05.pysift.progression.StoryTriggers.nearbyBabyBred(server, baby.position(), "echo_golem");
+                }
+                inLove = 0;
+                partner.inLove = 0;
+                breedCooldown = BREED_COOLDOWN_TICKS;
+                partner.breedCooldown = BREED_COOLDOWN_TICKS;
+                partner = null;
+            }
+        }
+
+        @Override
+        public void stop() {
+            partner = null;
+            loveTime = 0;
+        }
+    }
+
+    /** 幼年迴音傀儡會跟在附近的成年迴音傀儡身邊。 */
+    private class FollowAdultEchoGolemGoal extends Goal {
+        private EchoGolemEntity parent;
+        private int recalc;
+
+        FollowAdultEchoGolemGoal() {
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!isBaby() || isRitualWorker()) {
+                return false;
+            }
+            List<EchoGolemEntity> adults = level().getEntitiesOfClass(EchoGolemEntity.class,
+                    getBoundingBox().inflate(10.0), e -> !e.isBaby() && !e.isRitualWorker());
+            EchoGolemEntity nearest = adults.stream()
+                    .min(java.util.Comparator.comparingDouble(EchoGolemEntity.this::distanceToSqr)).orElse(null);
+            if (nearest == null || distanceToSqr(nearest) < 9.0) {
+                return false;
+            }
+            parent = nearest;
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (!isBaby() || parent == null || !parent.isAlive()) {
+                return false;
+            }
+            double d = distanceToSqr(parent);
+            return d >= 9.0 && d <= 256.0;
+        }
+
+        @Override
+        public void tick() {
+            if (--recalc <= 0) {
+                recalc = 10;
+                getNavigation().moveTo(parent, 1.15);
+            }
+        }
+
+        @Override
+        public void stop() {
+            parent = null;
             getNavigation().stop();
         }
     }

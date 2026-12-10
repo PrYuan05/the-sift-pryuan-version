@@ -71,7 +71,8 @@
               "blocks": [
                 "pysift:capped_crimson_strata",
                 "pysift:abyssal_strata",
-                "pysift:silted_strata"
+                "pysift:silted_strata",
+                "pysift:teal_capped_bleached_sand"
               ]
             }
           }

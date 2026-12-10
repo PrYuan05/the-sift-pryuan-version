@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "pysift:block/dark_stone_bricks/dark_stone_bricks",
-    "top": "pysift:block/dark_stone_bricks/dark_stone_bricks",
-    "side": "pysift:block/dark_stone_bricks/dark_stone_bricks"
-  }
-}

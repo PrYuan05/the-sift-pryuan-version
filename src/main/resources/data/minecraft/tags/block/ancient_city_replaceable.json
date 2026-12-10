@@ -5,6 +5,12 @@
     "pysift:void_stone_tile_slab",
     "pysift:void_stone_tile_wall",
     "pysift:cracked_void_stone_bricks",
-    "pysift:cracked_void_stone_tiles"
+    "pysift:cracked_void_stone_tiles",
+    "pysift:cracked_varied_dark_slate_bricks",
+    "pysift:void_obsidian_tiles",
+    "pysift:void_obsidian_tile_slab",
+    "pysift:void_obsidian_tile_wall",
+    "pysift:cracked_void_obsidian_bricks",
+    "pysift:cracked_void_obsidian_tiles"
   ]
 }

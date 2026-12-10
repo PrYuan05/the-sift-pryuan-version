@@ -30,10 +30,4 @@ public class BlubRenderer extends PysiftUniversalGeoRenderer<BlubEntity> {
         super.addRenderData(animatable, relatedObject, renderState, partialTick);
         ((GeoRenderState) renderState).addGeckolibData(VARIANT, animatable.getVariant());
     }
-
-    @Override
-    public void scaleModelForRender(RenderPassInfo<EntityRenderState> renderPass, float widthScale, float heightScale) {
-        float age = renderPass.renderState() instanceof LivingEntityRenderState living && living.isBaby ? 0.6f : 1.0f;
-        super.scaleModelForRender(renderPass, widthScale * age, heightScale * age);
-    }
 }

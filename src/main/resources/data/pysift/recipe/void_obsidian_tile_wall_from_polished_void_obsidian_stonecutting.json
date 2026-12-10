@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "pysift:polished_void_obsidian",
+  "result": {
+    "id": "pysift:void_obsidian_tile_wall"
+  }
+}

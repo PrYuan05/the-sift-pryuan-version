@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "pysift:smooth_varied_dark_slate",
+  "result": {
+    "id": "pysift:smooth_varied_dark_slate_wall"
+  }
+}

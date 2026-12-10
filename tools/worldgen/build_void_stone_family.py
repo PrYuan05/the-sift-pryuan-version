@@ -1,59 +1,60 @@
-"""Every resource of the void stone building family (VoidStoneFamily.java), copied from vanilla and rewritten.
-Usage: python -I tools/worldgen/build_void_stone_family.py <project>
+"""Every resource of a stone's building family (VoidStoneFamily.java / VoidObsidianFamily.java), copied from vanilla and rewritten.
+Usage: python -I tools/worldgen/build_void_stone_family.py <project> [--stone void_stone|void_obsidian]
 
-Vanilla deepslate's polished / tiles / cracked forms and vanilla smooth stone, as void stone (the basalt bedrock); the
-plain stone, bricks, chiseled bricks and pillar already exist (ModBlocks, building sets).
+Vanilla deepslate's polished / tiles / cracked forms and vanilla smooth stone, as the chosen stone (void_stone = the basalt
+bedrock, default; void_obsidian = the obsidian shell of the soul crystal geodes); the plain stone, bricks and chiseled bricks
+already exist (ModBlocks, building sets). A stone without a pillar also gets one, from vanilla quartz_pillar.
   blockstates, block / item models, item definitions  <- minecraft-clientOnly jar
   recipes (crafting, smelting, stonecutting), loot tables, tags  <- minecraft-common jar
-Names: "cobbled_deepslate" and "deepslate" become "void_stone", a whole word "stone" (smooth stone) becomes "void_stone".
-Ingredients: cobbled deepslate / stone -> pysift:void_stone, deepslate bricks -> pysift:void_stone_bricks.
-Textures are hand-painted by tools/worldgen/paint_void_stone.py (textures/block/void_stone/<name>.png); this script only
-points the models at them. New full blocks also go into #minecraft:blocks_motion_no_leaves (CLAUDE.md).
+Names: "cobbled_deepslate" and "deepslate" become the stone, a whole word "stone" (smooth stone) becomes the stone.
+Ingredients: cobbled deepslate / stone -> pysift:<stone>, deepslate bricks -> pysift:<stone>_bricks.
+Textures are hand-painted (tools/worldgen/paint_void_stone.py, paint_void_obsidian.py: textures/block/<stone>/<name>.png);
+this script only points the models at them. New full blocks also go into #minecraft:blocks_motion_no_leaves (CLAUDE.md).
 """
 import json, re, sys, zipfile
 from pathlib import Path
 
 P = Path(sys.argv[1]).resolve()
+STONE = sys.argv[sys.argv.index("--stone") + 1] if "--stone" in sys.argv else "void_stone"
+STONES = {"void_stone": ("Void Stone", "虛黑岩"), "void_obsidian": ("Void Obsidian", "虛空黑曜石")}
+EN, ZH = STONES[STONE]
 RES = P / "src/main/resources"
 A, D = RES / "assets/pysift", RES / "data"
-CACHE = P / ".gradle/loom-cache/minecraftMaven/net/minecraft"
-CLIENT = zipfile.ZipFile(next(CACHE.glob("minecraft-clientOnly-*/26.3/minecraft-clientOnly-*-26.3.jar")))
-COMMON = zipfile.ZipFile(next(CACHE.glob("minecraft-common-*/26.3/minecraft-common-*-26.3.jar")))
+
+
+def _jar(kind):
+    """The 26.3 jar from this checkout's loom cache, the main checkout's (worktrees have none) or the global one."""
+    roots = [P, Path(__import__("subprocess").run(["git", "-C", str(P), "rev-parse", "--git-common-dir"],
+                                                    capture_output=True, text=True).stdout.strip()).resolve().parent]
+    for root in roots:
+        hits = sorted((root / ".gradle/loom-cache/minecraftMaven/net/minecraft").glob(f"minecraft-{kind}-*/26.3/minecraft-{kind}-*-26.3.jar"))
+        if hits:
+            return zipfile.ZipFile(hits[0])
+    return zipfile.ZipFile(Path.home() / f".gradle/caches/fabric-loom/26.3/minecraft-{'client-only' if kind == 'clientOnly' else kind}.jar")
+
+
+CLIENT, COMMON = _jar("clientOnly"), _jar("common")
 
 PARTS = ["polished_deepslate", "polished_deepslate_slab", "polished_deepslate_stairs", "polished_deepslate_wall",
          "deepslate_tiles", "deepslate_tile_slab", "deepslate_tile_stairs", "deepslate_tile_wall",
          "cracked_deepslate_bricks", "cracked_deepslate_tiles", "smooth_stone", "smooth_stone_slab"]
 FULL = ["polished_deepslate", "deepslate_tiles", "cracked_deepslate_bricks", "cracked_deepslate_tiles", "smooth_stone"]
-INGREDIENTS = {"minecraft:cobbled_deepslate": "pysift:void_stone", "minecraft:stone": "pysift:void_stone",
-               "minecraft:deepslate_bricks": "pysift:void_stone_bricks"}
-NAMES = {  # our id -> (en, zh)
-    "polished_void_stone": ("Polished Void Stone", "磨製虛黑岩"),
-    "polished_void_stone_slab": ("Polished Void Stone Slab", "磨製虛黑岩半磚"),
-    "polished_void_stone_stairs": ("Polished Void Stone Stairs", "磨製虛黑岩階梯"),
-    "polished_void_stone_wall": ("Polished Void Stone Wall", "磨製虛黑岩牆"),
-    "void_stone_tiles": ("Void Stone Tiles", "虛黑岩磚瓦"),
-    "void_stone_tile_slab": ("Void Stone Tile Slab", "虛黑岩磚瓦半磚"),
-    "void_stone_tile_stairs": ("Void Stone Tile Stairs", "虛黑岩磚瓦階梯"),
-    "void_stone_tile_wall": ("Void Stone Tile Wall", "虛黑岩磚瓦牆"),
-    "cracked_void_stone_bricks": ("Cracked Void Stone Bricks", "裂紋虛黑岩磚"),
-    "cracked_void_stone_tiles": ("Cracked Void Stone Tiles", "裂紋虛黑岩磚瓦"),
-    "smooth_void_stone": ("Smooth Void Stone", "平滑虛黑岩"),
-    "smooth_void_stone_slab": ("Smooth Void Stone Slab", "平滑虛黑岩半磚"),
-    "cracked_void_stone_brick_slab": ("Cracked Void Stone Brick Slab", "裂紋虛黑岩磚半磚"),
-    "cracked_void_stone_brick_stairs": ("Cracked Void Stone Brick Stairs", "裂紋虛黑岩磚階梯"),
-    "cracked_void_stone_brick_wall": ("Cracked Void Stone Brick Wall", "裂紋虛黑岩磚牆"),
-    "cracked_void_stone_tile_slab": ("Cracked Void Stone Tile Slab", "裂紋虛黑岩磚瓦半磚"),
-    "cracked_void_stone_tile_stairs": ("Cracked Void Stone Tile Stairs", "裂紋虛黑岩磚瓦階梯"),
-    "cracked_void_stone_tile_wall": ("Cracked Void Stone Tile Wall", "裂紋虛黑岩磚瓦牆"),
-    "smooth_void_stone_stairs": ("Smooth Void Stone Stairs", "平滑虛黑岩階梯"),
-    "smooth_void_stone_wall": ("Smooth Void Stone Wall", "平滑虛黑岩牆"),
-}
+INGREDIENTS = {"minecraft:cobbled_deepslate": f"pysift:{STONE}", "minecraft:stone": f"pysift:{STONE}",
+               "minecraft:deepslate_bricks": f"pysift:{STONE}_bricks"}
+FORMS = {"": ("", ""), "_slab": (" Slab", "半磚"), "_stairs": (" Stairs", "階梯"), "_wall": (" Wall", "牆")}
+NAMES = {}  # our id -> (en, zh)
+for f, (fe, fz) in FORMS.items():
+    NAMES[f"polished_{STONE}{f}"] = (f"Polished {EN}{fe}", f"磨製{ZH}{fz}")
+    NAMES[f"smooth_{STONE}{f}"] = (f"Smooth {EN}{fe}", f"平滑{ZH}{fz}")
+    NAMES[f"{STONE}_tile{f or 's'}"] = (f"{EN} Tile{fe or 's'}", f"{ZH}磚瓦{fz}")
+    NAMES[f"cracked_{STONE}_tile{f or 's'}"] = (f"Cracked {EN} Tile{fe or 's'}", f"裂紋{ZH}磚瓦{fz}")
+    NAMES[f"cracked_{STONE}_brick{f or 's'}"] = (f"Cracked {EN} Brick{fe or 's'}", f"裂紋{ZH}磚{fz}")
 # every block gets slab / stairs / wall (user rule); forms vanilla has no template for are made from the
 # polished_deepslate ones: base block id -> (prefix of the new ids, texture, forms)
 DERIVE = {
-    "cracked_void_stone_bricks": ("cracked_void_stone_brick", "cracked_void_stone_bricks", ("slab", "stairs", "wall")),
-    "cracked_void_stone_tiles": ("cracked_void_stone_tile", "cracked_void_stone_tiles", ("slab", "stairs", "wall")),
-    "smooth_void_stone": ("smooth_void_stone", "smooth_void_stone", ("stairs", "wall")),
+    f"cracked_{STONE}_bricks": (f"cracked_{STONE}_brick", f"cracked_{STONE}_bricks", ("slab", "stairs", "wall")),
+    f"cracked_{STONE}_tiles": (f"cracked_{STONE}_tile", f"cracked_{STONE}_tiles", ("slab", "stairs", "wall")),
+    f"smooth_{STONE}": (f"smooth_{STONE}", f"smooth_{STONE}", ("stairs", "wall")),
 }
 TEMPLATE = "polished_deepslate"
 
@@ -74,7 +75,7 @@ def rename(name):
     for i, t in enumerate(toks):
         if t == "cobbled" and i + 1 < len(toks) and toks[i + 1] == "deepslate":
             continue
-        out += ["void", "stone"] if t in ("deepslate", "stone") else [t]
+        out += STONE.split("_") if t in ("deepslate", "stone") else [t]
     return "_".join(out)
 
 
@@ -90,7 +91,7 @@ def is_ours(ref):
 def texture_ref(ref):
     if not ref.startswith("minecraft:block/") or not is_ours(ref):
         return ref
-    ours = f"pysift:block/void_stone/{rename(ref.split('/', 1)[1])}"
+    ours = f"pysift:block/{STONE}/{rename(ref.split('/', 1)[1])}"
     textures[ours] = ref
     return ours
 
@@ -132,7 +133,7 @@ def derive():
                 return [sub(v, key) for v in obj]
             if isinstance(obj, str):
                 if obj == f"minecraft:block/{TEMPLATE}" and key not in ("model", "parent"):
-                    return f"pysift:block/void_stone/{tex}"                       # the texture
+                    return f"pysift:block/{STONE}/{tex}"                       # the texture
                 if obj == f"minecraft:block/{TEMPLATE}":
                     return f"pysift:block/{base}"                                 # double slab -> the full block
                 for f in ("slab", "stairs", "wall"):
@@ -168,6 +169,52 @@ def derive():
                         data["values"].append(f"pysift:{ours}")
                     wj(path, data)
     return made
+
+
+PILLAR = STONE != "void_stone"          # void_stone's pillar is a ModBlocks block with its own resources
+
+
+def pillar():
+    """<stone>_pillar from vanilla quartz_pillar: blockstate, models (upright + horizontal), item, the shaped recipe
+    (two polished blocks stacked) and stonecutting from the stone, loot and tags."""
+    ours = f"{STONE}_pillar"
+
+    def sub(obj, key=None):
+        if isinstance(obj, dict):
+            return {k: sub(v, k) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [sub(v, key) for v in obj]
+        if isinstance(obj, str):
+            if obj.startswith("minecraft:block/quartz_pillar_") and key not in ("model", "parent"):
+                return f"pysift:block/{ours}/{ours}_" + obj.rsplit("_", 1)[1]       # top / side texture
+            if obj.startswith("minecraft:block/quartz_pillar"):
+                return f"pysift:block/{ours}" + obj[len("minecraft:block/quartz_pillar"):]
+            return {"minecraft:quartz_pillar": f"pysift:{ours}", "minecraft:quartz_block": f"pysift:polished_{STONE}",
+                    "minecraft:blocks/quartz_pillar": f"pysift:blocks/{ours}"}.get(obj, obj)
+        return obj
+    for kind in ("blockstates", "items"):
+        wj(A / f"{kind}/{ours}.json", sub(jar_json(CLIENT, f"assets/minecraft/{kind}/quartz_pillar.json")))
+    for m in ("", "_horizontal"):
+        wj(A / f"models/block/{ours}{m}.json", sub(jar_json(CLIENT, f"assets/minecraft/models/block/quartz_pillar{m}.json")))
+    wj(D / f"pysift/recipe/{ours}.json", sub(jar_json(COMMON, "data/minecraft/recipe/quartz_pillar.json")))
+    cut = sub(jar_json(COMMON, "data/minecraft/recipe/quartz_pillar_from_quartz_block_stonecutting.json"))
+    cut["ingredient"] = f"pysift:{STONE}"
+    wj(D / f"pysift/recipe/{ours}_from_{STONE}_stonecutting.json", cut)
+    table = sub(jar_json(COMMON, "data/minecraft/loot_table/blocks/quartz_pillar.json"))
+    for d in ("loot_table", "loot_tables"):
+        wj(D / f"pysift/{d}/blocks/{ours}.json", table)
+    for n in COMMON.namelist():
+        if n.startswith("data/minecraft/tags/") and n.endswith(".json") and "/worldgen/" not in n                 and "minecraft:quartz_pillar" in jar_json(COMMON, n)["values"]:
+            path = D / "minecraft/tags" / n[len("data/minecraft/tags/"):]
+            data = lj(path) if path.exists() else {"replace": False, "values": []}
+            data["values"] += [f"pysift:{ours}"] if f"pysift:{ours}" not in data["values"] else []
+            wj(path, data)
+    NAMES[ours] = (f"{EN} Pillar", f"{ZH}柱")
+    FULL_IDS.append(ours)
+    return ours
+
+
+FULL_IDS = []
 
 
 def main():
@@ -214,9 +261,11 @@ def main():
         data["values"] += [v for v in add if v not in data["values"]]
         wj(path, data)
         tags += 1
+    if PILLAR:
+        print("pillar:", pillar())
     motion = D / "minecraft/tags/block/blocks_motion_no_leaves.json"
     data = lj(motion)
-    data["values"] += [f"pysift:{rename(p)}" for p in FULL if f"pysift:{rename(p)}" not in data["values"]]
+    data["values"] += [f"pysift:{b}" for b in [rename(p) for p in FULL] + FULL_IDS if f"pysift:{b}" not in data["values"]]
     wj(motion, data)
     print("derived:", derive())
     for code in ("en_us", "zh_tw"):
@@ -232,7 +281,7 @@ def main():
     if skipped:
         print("recipes skipped (vanilla ingredient left):", skipped)
     if missing:
-        print("MISSING textures (run paint_void_stone.py --apply):", missing)
+        print(f"MISSING textures (run paint_{STONE}.py --apply):", missing)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "pysift:block/bleached_clay/bleached_clay_bleach0",
-    "top": "pysift:block/bleached_clay/bleached_clay_bleach0",
-    "side": "pysift:block/bleached_clay/bleached_clay_bleach0"
-  }
-}

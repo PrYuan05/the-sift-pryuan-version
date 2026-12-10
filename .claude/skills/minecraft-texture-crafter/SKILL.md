@@ -1,23 +1,25 @@
 ---
 name: minecraft-texture-crafter
-description: "Minecraft 原版風格（Vanilla-style / Jappa style）材質繪製與色彩學實戰 Skill。當需要為 Minecraft 模組（特別是 The Sift / pysift）繪製、重塑、調整或審查任何物品（Items）、武器工具（如參考原版重錘 mace.png 繪製 sculk_hammer.png）、方塊（Blocks）、礦石、木頭或實體貼圖時必須啟用。整合了：(0) 繪製前材質本質定義與現實／原版雙重參考表（Step 0 Material Brief）、(1) 原版壓縮檔（Loom cache Minecraft 26.3 Client JAR）提取與結構重塑法、(2) Watt 像素色彩學與色相偏移（Hue Shifting）公式、(3) Plantkillable 物品剪影／選擇性外框（Sel-Out）與方塊像素簇（Pixel Clustering）降噪法則、(4) ArtsByKev / MoreByKev 3x3 無縫拼接工作流、(5) Cotufa + Jappa 數值化色盤與原版幾何／拓撲規則（物品高對比色階 vs. 方塊「結構主色＋微紋理副色」雙層色階、反 AI 平塗塑膠感與逐階緩衝橋接、45° 對角主軸、12~14 px 置中留白、木板／磚／雕紋／砂岩／礦石拓撲、環面無縫），以及 18 項自動檢核（--kind 依材質類型）。"
+description: "Minecraft 原版風格（Vanilla-style / Jappa style）材質繪製與色彩學實戰 Skill。當需要為 Minecraft 模組（特別是 The Sift / pysift）繪製、重塑、調整或審查任何物品（Items）、武器工具（如參考原版重錘 mace.png 繪製 sculk_hammer.png）、方塊（Blocks）、礦石、木頭或生物（實體）貼圖時必須啟用。整合了：(0) 繪製前材質本質定義與現實／原版雙重參考表（Step 0 Material Brief）、(1) 原版壓縮檔（Loom cache Minecraft 26.3 Client JAR）提取與結構重塑法、(2) Watt 像素色彩學與色相偏移（Hue Shifting）公式、(3) Plantkillable 物品剪影／選擇性外框（Sel-Out）與方塊像素簇（Pixel Clustering）降噪法則、(4) ArtsByKev / MoreByKev 3x3 無縫拼接工作流、(5) Cotufa + Jappa 數值化色盤與原版幾何／拓撲規則（物品高對比色階 vs. 方塊「結構主色＋微紋理副色」雙層色階、反 AI 平塗塑膠感與逐階緩衝橋接、45° 對角主軸、12~14 px 置中留白、木板／磚／雕紋／砂岩／礦石拓撲、環面無縫），18 項自動檢核（--kind 依材質類型），以及 (6) 生物貼圖專欄：用原版 26.3 生物量測校準的畫法（box UV 展開、遊戲自動打光不畫左上光源、每材質 3~5 色、毛皮／甲殼／皮膚筆法、眼睛、發光層、熱帶／寒帶氣候變體、升級舊貼圖流程）與 inspect_mob_texture.py 檢核。"
 ---
 
 # 🎨 Minecraft 材質繪製與原版參考實戰 Skill (`minecraft-texture-crafter`)
 
-本 Skill 是製作 **Minecraft 原版風格（1.14+ Jappa Style）** 物品與方塊材質的最高準則。所有材質創作都必須同時兼顧 **「現實物理特性（Real-World Material Logic）」**、**「原版基準骨架（Vanilla Archive Reference）」** 與 **「像素色彩學（Hue Shifting & Value Contrast）」**。
+本 Skill 是製作 **Minecraft 原版風格（1.14+ Jappa Style）** 物品、方塊與生物材質的最高準則。所有材質創作都必須同時兼顧 **「現實物理特性（Real-World Material Logic）」**、**「原版基準骨架（Vanilla Archive Reference）」** 與 **「像素色彩學（Hue Shifting & Value Contrast）」**。
 
 > [!IMPORTANT]
 > 完整理論與 Blockbench 無縫技巧請隨時參閱同目錄下的參考手冊：
 > [`references/texture_art_handbook.md`](references/texture_art_handbook.md)
+>
+> **畫生物（`textures/entity/`）時改看生物專欄**：[`references/mob_texture_guide.md`](references/mob_texture_guide.md)（工法 F）。生物貼圖的光源、外框、單點像素與色數規則和方塊、物品**不同**，第二～四步的方塊物品門檻不要直接套用。
 
 ---
 
 ## 第零步（Step 0）：繪製前強制設定 ——【材質本質定義與現實／原版雙重參考卡】
 
-**在動手寫任何像素生成代碼或繪製畫布之前，你必須先明確回答並向使用者（或在筆記中）輸出以下 4 點【繪製前設定卡（Material Brief）】。** 嚴禁在沒想清楚「這是什麼物質、現實中長怎樣」的情況下直接套用濾鏡或盲畫：
+**在動手寫任何像素生成代碼或繪製畫布之前，你必須先明確回答並向使用者（或在筆記中）輸出以下 5 點【繪製前設定卡（Material Brief）】。** 嚴禁在沒想清楚「這是什麼物質、現實中長怎樣」的情況下直接套用濾鏡或盲畫：
 
-### 📋 【繪製前設定卡（Material Brief）】必填四問
+### 📋 【繪製前設定卡（Material Brief）】必填五問
 1. **這個方塊／物品是什麼？（Identity & Lore Role）**
    - **定位與用途**：它是自然地層岩石、腐化生物組織、加工建材（磚／拋光／木板），還是特定階級（Tier）的武器／法杖／飾品？
    - **所屬環境與氛圍**：它位在哪個生態域或深度（如：表層風化沙岩、幽匿深淵層、靈魂柳木林、紫龍晶礦脈）？這決定了它的**環境光色溫**與**共通暗部（Shared Dark）**。
@@ -35,6 +37,15 @@ description: "Minecraft 原版風格（Vanilla-style / Jappa style）材質繪�
      - *範例 3（`sculk_hammer` 幽匿重錘）*：參考現實**中世紀破甲戰錘（Flanged Warhammer）**結合**深海生物幾丁質外骨骼／鯨骨（Chitin & Whalebone）**——中心為沉重深青金屬與能量核，兩側護翼則是具彎曲尖角、啞光鈣質色澤的古生物外骨骼骨刺。
 4. **它對應的原版（Vanilla）基準材質是哪一張？（Vanilla Structural Anchor）**
    - 明確列出從原版壓縮檔提取的 1~2 張基準貼圖（如 `item/mace.png`、`block/deepslate.png`、`block/cobblestone.png`），說明**借鑑其什麼比例／密度**，以及**如何根據上述現實特性改造其結構**（嚴禁只改顏色不改結構！）。
+
+5. **要模仿什麼？（Style Target：來源作品／風格目標）**
+   - **先講清楚「要像誰」**：這張圖是要像 Minecraft 原版本身，還是要把**另一款作品**（例如 Slime Rancher 2、某部動畫、某個模組或使用者的設定圖）的東西做成 Minecraft 風格？兩者的優先順序不同：
+     - **純原版風格**：照本 Skill 全部規則畫。
+     - **其他作品的題材**：**「原作玩家一眼認得出來」優先於所有數值規則**。Minecraft 規則只管「像素技法」（16×16、選擇性外框、左上光源、少色、像素簇），**造型、招牌特徵與配色歸原作管**。
+   - **必附原作參考圖**：每個物品／方塊／生物至少 1 張原作截圖或官方設定圖（請使用者提供，或從官方 wiki 取得），放進對照圖當**主參考**；原版貼圖只當技法參考。**沒有原作參考就不要開畫**，先向使用者要。
+   - **列出 3 個以上的身分特徵（Identity Traits）**：縮到 1x 也必須看得出來的東西，例如「史萊姆：大黑眼＋高光＋微笑、糖果色、果凍光澤」「真空槍：大管口＋背後儲罐＋圓胖槍身」。畫完逐項打勾。
+   - **原作色票**：直接從原作參考圖取主色／亮部／暗部；只能為了像素色階補中間階，**不准把招牌色整體壓暗、轉冷或降飽和**（例如粉紅史萊姆不能變成紫紅）。
+   - **不要拿前一批 AI 產生的圖當風格參考**：每一張都回頭對照原作，避免越畫越偏（傳話效應）。
 
 ---
 
@@ -144,6 +155,7 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
    - 握柄與刃身嚴格沿主對角線 **$y = 15 - x$**，從左下 $(0,15)$ 到右上 $(15,0)$。
    - 斜線一律 **1:1 階梯**（每往右 1 格就往上 1 格）；主軸和刃緣**禁止 2:1 或不規則的階梯**。
    - **護手（Crossguard）與鎬頭**以 $y = 15 - x$ 這條軸**左右對稱**。
+   - **適用範圍**：只限劍、鎬、斧、鏟、鋤、法杖這類「細長、一端握持」的手持物。槍、炮、背包、真空槍、工具機、圓胖的道具**不要硬套 45° 對角**，改用原版十字弓／望遠鏡／刷子／弓那種粗短剪影，照原作的外形畫。
 2. **置中範圍與留白（一般物品，`item/generated`）**：食物、錠、寶石、染料、藥水等，主體放在中央 **12×12 ~ 14×14** 的範圍內，四周保留 **1~2 px 透明留白**。
 3. **金屬錠原型（Ingot Archetype）**：用 **2:1 斜率**（每橫走 2 px 升 1 px）做出類等角視角，分成 **3 個面**：頂面（最亮）、左側短斜面（中間調）、右下長側面（暗）。
 4. **無鋸齒曲線（Jaggie-Free Curves）**：曲線的階梯長度要**單調變化**，例如 **4 → 2 → 1 → 2 → 4**；不要長短段隨機交錯（如 1 → 3 → 1）。
@@ -183,6 +195,7 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
      | 赤紅峽谷地下的粉砂岩 `silted_strata` | Prickle（第三常見） | 兩根觸角、底下一排短腳（`chiseled_silted_strata_bricks` 已採用） |
      | 搖籃曲山丘 `lullaby_hills` | Echo Golem／Singer | 頭頂的靈魂晶塊、耳朵 |
      | 紅區洞穴 `red_zone_caves`／地底 `void_stone` | Stalker（最常見） | 方頭、兩個耳狀凸起、凹刻面罩裡兩隻眼（`chiseled_void_stone_bricks` 已採用） |
+   - **適用範圍**：這套「斜面框＋中央對稱圖案」只用於**裝飾性**的雕紋／切製方塊。**機器、功能方塊、容器**要畫出各自的功能特徵（噴頭、螢幕、管線、吸口、網格…），像原版發射器、觀察者、熔爐一樣「看正面就知道是什麼」；同一組的多台機器不能共用同一個骨架只換中間的圖案。
 4. **沉積岩／砂岩五件套（`top` / `side` / `bottom` / `cut` / `chiseled`）**：`top` 用窄跨度（$\Delta\text{Lum} \approx 0.11 \sim 0.18$）全柔和砂粒簇；`side` 上方 $y=0..3$ 為水平壓實頂蓋層、下方 $y=4..15$ 為半封閉圓潤碎屑岩塊網格；`bottom` 為滿版無高光粗糙碎屑岩塊（詳見手冊 8.3 節）。
 5. **礦石嵌入（`--kind ore --base <原石>`）**：**外圍 1~2 px 保留原石的原樣**（平鋪時才不會露出礦石的接縫）；礦簇放在**中央 12×12**，每個礦簇**正下方加 1 px 的深色原石陰影**，讓礦物看起來嵌在岩石裡。
 6. **環面無縫（Torus Wrapping，石頭、泥土、樹葉等自然方塊）**：越過 $x=15$ 的像素簇要從 $x=0$ 自然接回來，$y$ 方向也一樣；**不要有超過 4 px 的筆直水平／垂直邊界**，平鋪後會變成明顯的格線（木板、磚、雕紋的縫是刻意的直線，不在此限）。
@@ -211,6 +224,17 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
 6. **物品圖示可以是 32×32**（立體植物的圖示由 `tools/worldgen/veg_models.py icon` 算繪）：32×32 時所有像素尺寸規則（留白、外框、像素簇）都乘 2。
 7. **腳本產生的貼圖寫入時一律經過 `tools/art_guard.py`**，使用者用同檔名覆蓋後不會被蓋回去；臨時圖、AI 產生的圖要列進 `art_requests/`（`tools/build_art_requests.py`）。
 
+### 工法 F：生物（實體）貼圖 ——「原版生物量測校準法」
+適用於：生物、Boss、生物變體（熱帶／寒帶、幼體）、外層覆蓋與發光層。**完整內容在 [`references/mob_texture_guide.md`](references/mob_texture_guide.md)，動筆前必讀。** 重點：
+1. **先看懂 box UV**：一個 `w×h×d` 的盒子從 `(u,v)` 展開成「上／下」一列、「右／正／左／背」一列；1 px = 1/16 格，全身同一密度。臉畫在頭部正面。
+2. **遊戲會替每一面打光**：不要畫物品式的左上光源與深色外框；每面只畫很淡的上亮下暗（≤ 0.10），腳底與接縫加 1~2 px 暗帶。
+3. **每種材質 3~5 色、整張 10~40 色**（原版中位數約 17）：升級靠筆觸、斑紋、毛流與接縫陰影，**不是靠平滑漸層**（> 48 色就是 AI 噴槍感）。
+4. **允許單點亮斑與大面積同色**：原版孤兒像素中位數約 15%、同色相鄰 27~72%；但最大單色 ≤ 35%。
+5. **暗部比亮部飽和、色相偏移 10~20°**：棕毛暗部往紅棕；不死、昆蟲、機械生物例外。
+6. **斑紋與毛流跨面要接上**；眼睛、嘴、發光層底下的像素與透明輪廓在升級時不動。
+7. **氣候變體**照原版豬牛雞：寒帶靠加毛的模型部件（不透明像素多 30~50%），熱帶靠飽和度；寒帶不必整張推藍。
+8. 檢核：`python -I scripts/inspect_mob_texture.py <貼圖> --ref <原版生物>`，升級舊圖加 `--compare <原檔>`（輪廓不變、每材質平均色偏 ≤ 10%）。
+
 ---
 
 ## 第四步（Step 4）：檔案防護與 18 項檢核（Mandatory Verification）
@@ -228,6 +252,12 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
 python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_texture.py <礦石>.png --kind ore --base block/stone.png
 ```
 `--kind` 可用：`auto`（預設：滿版 = block、透空 = item）、`item`、`handheld`、`block`、`planks`、`bricks`、`chiseled`、`ore`。
+**生物貼圖不要用上面的 `--kind`**，改用生物檢核（門檻用原版 32 張生物校準，規則見 `references/mob_texture_guide.md` 第 2、12 節）：
+```powershell
+python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_mob_texture.py <生物>.png --ref cow/cow_temperate
+python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_mob_texture.py <新>.png --compare <原檔>.png --ref wolf/wolf
+```
+找不到原版 JAR 時，把環境變數 `MC_CLIENT_JAR` 設成 Minecraft 26.3 client jar 的路徑（兩支腳本都會先看它）。
 腳本會自動輸出 `build/previews/texture_audit_<name>.png`，你必須用 `read_file` 檢視該圖片，並逐一確認通過以下檢核。
 
 **《繪師隨身 8 點檢核表》**（基本項目）：
@@ -252,6 +282,8 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
 - [ ] **16.**（物品）**沒有 L 形雙角**／（方塊）**木板 4 列、磚塊錯縫、雕紋斜面外框、礦石外圍保留原石**（依 `--kind`）。
 - [ ] **17.**（手持）**像素沿 $y = 15 - x$ 主軸**／（雕紋）**中央鏡像對稱，圖騰是該生態域生物的頭像**／（礦石）**礦簇下方有 1 px 陰影**。
 - [ ] **18.**（方塊）**反平塗與色階過渡檢核（Anti-Flatness & Soft Transitions）**：最大單一顏色佔比 $\le 55\%$、相鄰像素紋理變化率 $\ge 45\%$，且至少 $20\%$ 的異色邊界為 $\Delta\text{Lum} < 0.10$ 的柔和緩衝過渡（徹底杜絕 AI 平塗塑膠感與跨階硬切斷層）。
+
+> **檢核全過 ≠ 完成。** 這 18 項只量技法（色數、明度差、色相偏移、雙角、留白），量不出「像不像」。最後一關一定是人眼：對照圖必須同時放**新圖、原作／Step 0 第 5 問的主參考、原版錨點**三欄，問「原作玩家在 1x 認得出來嗎？」。為了符合模仿對象而必要的警告（例如原作的高飽和糖果色、強高光、果凍光澤）**可以接受**，但要在報告裡逐張寫明原因；不要為了 0 警告把顏色壓暗、壓髒或把造型改成通用骨架。
 
 > 門檻是用原版 26.3 貼圖校準過的；第 12 項（色相偏移）、第 15 項（物品留白）、第 16 項（礦石外圍）**比原版更嚴**，原版本身也常跳警告，新畫的貼圖要符合，改舊圖時以「不比原版差」為底線。
 

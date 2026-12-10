@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DLD",
+    "DCD",
+    " S "
+  ],
+  "key": {
+    "D": "minecraft:deepslate_bricks",
+    "L": "minecraft:soul_torch",
+    "C": "pysift:soul_crystal_block",
+    "S": "pysift:siftite_ingot"
+  },
+  "result": {
+    "id": "pysift:echo_brazier",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "pysift:block/decor/sift_lantern"
+    },
+    "hanging=true": {
+      "model": "pysift:block/decor/sift_lantern_hanging"
+    }
+  }
+}

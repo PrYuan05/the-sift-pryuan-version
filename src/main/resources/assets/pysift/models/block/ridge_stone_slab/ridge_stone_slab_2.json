@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "pysift:block/ridge_stone/ridge_stone_b",
-    "top": "pysift:block/ridge_stone/ridge_stone_b",
-    "side": "pysift:block/ridge_stone/ridge_stone_b"
-  }
-}

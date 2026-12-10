@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "pysift:block/cracked_varied_dark_slate_brick_slab/cracked_varied_dark_slate_brick_slab"
+    },
+    "type=double": {
+      "model": "pysift:block/cracked_varied_dark_slate_bricks/cracked_varied_dark_slate_bricks"
+    },
+    "type=top": {
+      "model": "pysift:block/cracked_varied_dark_slate_brick_slab/cracked_varied_dark_slate_brick_slab_top"
+    }
+  }
+}

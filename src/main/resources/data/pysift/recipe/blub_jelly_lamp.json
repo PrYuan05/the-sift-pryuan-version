@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BSB",
+    " G "
+  ],
+  "key": {
+    "B": "pysift:soul_berries",
+    "S": "minecraft:slime_ball",
+    "G": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "pysift:blub_jelly_lamp",
+    "count": 1
+  }
+}

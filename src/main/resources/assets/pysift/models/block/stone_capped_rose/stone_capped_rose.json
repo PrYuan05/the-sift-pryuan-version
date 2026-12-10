@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "pysift:block/stone_capped_rose/stone_capped_rose_top",
-    "side": "pysift:block/stone_capped_rose/stone_capped_rose_side",
-    "bottom": "pysift:block/stone_capped_rose/stone_capped_rose_bottom"
-  }
-}

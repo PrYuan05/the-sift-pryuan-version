@@ -43,6 +43,8 @@ public final class ModProgression {
     // 銅綠：火山高原的銅綠礦 → 粗銅綠 → 銅綠錠，只給之後的靈魂動力用
     public static final Block PATINA_BLOCK = registerBlock("patina_block", Block::new, Blocks.IRON_BLOCK);
     public static final Block RAW_PATINA_BLOCK = registerBlock("raw_patina_block", Block::new, Blocks.RAW_COPPER_BLOCK);
+    // 靈髓塊：9 顆靈髓錠合成，可用作烽火台底座（#minecraft:beacon_base_blocks）
+    public static final Block SOULITE_BLOCK = registerBlock("soulite_block", Block::new, Blocks.NETHERITE_BLOCK);
 
     // ===== 材料 =====
     public static final Item RAW_SIFTITE = registerItem("raw_siftite", Item::new);

@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "pysift:mossy_cobblestone",
-  "result": {
-    "id": "pysift:mossy_cobblestone_brick_wall"
-  }
-}

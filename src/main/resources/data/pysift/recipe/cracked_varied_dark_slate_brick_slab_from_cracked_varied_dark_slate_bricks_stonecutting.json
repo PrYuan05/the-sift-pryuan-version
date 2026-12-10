@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "pysift:cracked_varied_dark_slate_bricks",
+  "result": {
+    "count": 2,
+    "id": "pysift:cracked_varied_dark_slate_brick_slab"
+  }
+}
